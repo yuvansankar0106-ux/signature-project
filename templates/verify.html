@@ -55,7 +55,7 @@ img { width: 90%; max-width: 400px; margin-top: 10px; border: 2px solid green; }
   <p>Confidence Score</p>
 
   <div style="background:#ddd; border-radius:20px; height:28px; overflow:hidden; max-width:400px; margin:auto;">
-    <div style="width:{{ confidence }}%; background:{% if confidence >= 75 %}green{% elif confidence >= 50 %}orange{% else %}red{% endif %}; height:100%; color:white; line-height:28px;">
+    <div style="width:{{ confidence }}%; background:{% if confidence >= 75 %}green{% elif confidence >= 50 %}orange{% else %}red; height:100%; color:white; line-height:28px;">
       {{ confidence }}%
     </div>
   </div>
