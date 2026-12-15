@@ -49,6 +49,26 @@ img { width: 90%; max-width: 400px; margin-top: 10px; border: 2px solid green; }
 <a href="/dashboard">Back to Dashboard</a>
 
 {% if result %}
+<div style="text-align:center; margin:20px; padding:20px; border-radius:15px; background:#f8f9fa;">
+  <h2>{{ result }}</h2>
+  <h1 style="font-size:50px; margin:5px;">{{ confidence }}%</h1>
+  <p>Confidence Score</p>
+
+  <div style="background:#ddd; border-radius:20px; height:28px; overflow:hidden; max-width:400px; margin:auto;">
+    <div style="width:{{ confidence }}%; background:{% if confidence >= 75 %}green{% elif confidence >= 50 %}orange{% else %}red{% endif %}; height:100%; color:white; line-height:28px;">
+      {{ confidence }}%
+    </div>
+  </div>
+
+  {% if confidence >= 75 %}
+    <p style="color:green; font-weight:bold;">✅ Genuine - Match Aayiduchu!</p>
+  {% elif confidence >= 50 %}
+    <p style="color:orange; font-weight:bold;">⚠️ Doubt - Manual ah Check Pannunga!</p>
+  {% else %}
+    <p style="color:red; font-weight:bold;">❌ Forgery Suspected!</p>
+  {% endif %}
+</div>
+{% endif %}
 <hr>
 <h2>Result: {{ result }}</h2>
 <h3>Confidence: {{ confidence }}</h3>
