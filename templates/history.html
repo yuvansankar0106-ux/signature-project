@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html><head><title>History</title><link rel="stylesheet" href="/static/css/style.css"></head>
+<body><div class="box"><h2>History</h2>
+{% for h in history %}<p>{{ h['filename'] }} - {{ h['result'] }} - {{ h['confidence'] }}</p>{% else %}<p>History Illa</p>{% endfor %}
+<br><a href="/dashboard">Back</a></div></body></html>

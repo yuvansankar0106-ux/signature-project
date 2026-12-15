@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Verify Signature</title>
+<style>
+body { font-family: Arial; text-align: center; padding: 20px; }
+button, .btn { padding: 12px 20px; font-size: 16px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer; }
+input { margin: 10px; }
+#cameraBox { display: none; margin-top: 15px; }
+video { width: 90%; max-width: 400px; border: 2px solid black; border-radius: 10px; }
+canvas { display: none; }
+img { width: 90%; max-width: 400px; margin-top: 10px; border: 2px solid green; }
+</style>
+</head>
+<body>
+
+<h1>Verify Signature</h1>
+
+<form id="verifyForm" action="/verify" method="POST" enctype="multipart/form-data">
+
+  <h3>Option 1: File Upload</h3>
+  <input type="file" name="signature" id="fileInput" accept="image/*">
+  <br>
+
+  <h3>Option 2: Direct Camera</h3>
+  <!-- Phone la idha click panna camera direct ah open aagum -->
+  <input type="file" name="signature_camera" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
+  <button type="button" onclick="document.getElementById('cameraInput').click()">📸 Open Camera</button>
+  <br>
+
+  <button type="button" onclick="openLiveCamera()">🎥 Live Camera Open Pannu</button>
+
+  <div id="cameraBox">
+    <video id="video" autoplay playsinline></video><br>
+    <button type="button" onclick="takePhoto()">📷 Photo Edu</button>
+    <button type="button" onclick="closeCamera()">Close</button>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div>
+    <img id="preview" style="display:none;">
+  </div>
+
+  <br>
+  <button type="submit">Verify</button>
+</form>
+
+<br>
+<a href="/dashboard">Back to Dashboard</a>
+
+{% if result %}
+<hr>
+<h2>Result: {{ result }}</h2>
+<h3>Confidence: {{ confidence }}</h3>
+{% endif %}
+
+<script>
+let stream = null;
+let cameraPhotoTaken = false;
+
+function openLiveCamera() {
+  document.getElementById('cameraBox').style.display = 'block';
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(s => {
+      stream = s;
+      document.getElementById('video').srcObject = s;
+    })
+    .catch(e => {
+      alert("Live camera work aagala. Phone la Open Camera button ah use pannu!");
+      document.getElementById('cameraInput').click();
+    });
+}
+
+function takePhoto() {
+  let video = document.getElementById('video');
+  let canvas = document.getElementById('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  let dataUrl = canvas.toDataURL('image/png');
+  document.getElementById('preview').src = dataUrl;
+  document.getElementById('preview').style.display = 'block';
+  cameraPhotoTaken = true;
+  closeCamera();
+  // Photo va file ah maathi form la set pannu
+  canvas.toBlob(blob => {
+    let file = new File([blob], "camera_photo.png", {type: "image/png"});
+    let dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('fileInput').files = dt.files;
+  }, 'image/png');
+}
+
+function closeCamera() {
+  if(stream) {
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }
+  document.getElementById('cameraBox').style.display = 'none';
+}
+
+// Camera la edutha photo preview kaamikkanum
+document.getElementById('cameraInput').addEventListener('change', function(e){
+  let file = e.target.files[0];
+  if(file){
+    document.getElementById('preview').src = URL.createObjectURL(file);
+    document.getElementById('preview').style.display = 'block';
+    // Antha file va main file input la podu
+    let dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('fileInput').files = dt.files;
+  }
+});
+
+document.getElementById('fileInput').addEventListener('change', function(e){
+  let file = e.target.files[0];
+  if(file){
+    document.getElementById('preview').src = URL.createObjectURL(file);
+    document.getElementById('preview').style.display = 'block';
+  }
+});
+</script>
+
+</body>
+</html>

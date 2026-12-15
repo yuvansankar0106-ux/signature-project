@@ -1,0 +1,9 @@
+a=open('app.py',encoding='utf-8').read()
+a=a.replace('name="test"','name="test" id="testInput"')
+cam='<br><br><button type="button" onclick="openCamera()" style="background:#28a745;color:white;padding:10px 20px;border:none;border-radius:20px;font-weight:bold;">OPEN CAMERA</button><br><br><video id="video" width="320" height="220" autoplay style="display:none;"></video><br><button type="button" id="captureBtn" onclick="takePhoto()" style="display:none;background:#ff5722;color:white;padding:10px 20px;border:none;border-radius:20px;">CAPTURE</button><canvas id="canvas" width="320" height="220" style="display:none;"></canvas><p id="camMsg" style="color:green;font-weight:bold;"></p>'
+a=a.replace('id="testInput" required>','id="testInput" required>'+cam)
+script='<script>let stream;function openCamera(){document.getElementById("video").style.display="block";document.getElementById("captureBtn").style.display="inline-block";navigator.mediaDevices.getUserMedia({video:true}).then(s=>{stream=s;document.getElementById("video").srcObject=s;});}function takePhoto(){let v=document.getElementById("video");let c=document.getElementById("canvas");c.getContext("2d").drawImage(v,0,0,320,220);c.toBlob(function(b){let f=new File([b],"camera.jpg",{type:"image/jpeg"});let d=new DataTransfer();d.items.add(f);document.getElementById("testInput").files=d.files;document.getElementById("camMsg").innerText="Captured! VERIFY NOW kuduthidu!";stream.getTracks().forEach(t=>t.stop());document.getElementById("video").style.display="none";document.getElementById("captureBtn").style.display="none";});}</script>'
+a=a.replace('</body></html>',script+'</body></html>')
+a=a.replace("app.run(debug=True)","app.run(host='0.0.0.0', port=5000, debug=True)")
+open('app.py','w',encoding='utf-8').write(a)
+print("DONE MACHAA! Camera Added!")
