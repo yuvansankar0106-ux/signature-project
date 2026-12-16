@@ -36,7 +36,7 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
 
   <div id="cameraBox">
     <video id="video" autoplay playsinline muted></video><br>
-    <button type="button" onclick="takePhoto()">📷 Photo Edu</button>
+    <button type="button" onclick="takePhoto()">📷 Capture Photo</button>
     <button type="button" onclick="closeCamera()">Close</button>
     <canvas id="canvas"></canvas>
   </div>
@@ -54,9 +54,9 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
   <h1 style="font-size:50px; margin:5px;">{{ confidence }}%</h1>
   <p>Confidence Score</p>
   {% if confidence >= 75 %}
-    <p style="color:green; font-weight:bold;">✅ Genuine - Match Aayiduchu!</p>
+    <p style="color:green; font-weight:bold;">✅ Genuine - Signature Matched Successfully!</p>
   {% elif confidence >= 50 %}
-    <p style="color:orange; font-weight:bold;">⚠️ Doubt - Manual ah Check Pannunga!</p>
+    <p style="color:orange; font-weight:bold;">⚠️ Uncertain - Please Verify Manually!</p>
   {% else %}
     <p style="color:red; font-weight:bold;">❌ Forgery Suspected!</p>
   {% endif %}
@@ -77,18 +77,19 @@ async function openLiveCamera() {
     video.srcObject = stream;
     await video.play();
   } catch(e) {
-    document.getElementById('camError').innerText = "Camera Allow Pannunga! Illana Option 1 File Upload Use Pannunga!";
+    document.getElementById('camError').innerText = "Please Allow Camera Access! Or Use Option 1 File Upload!";
     document.getElementById('cameraBox').style.display = 'none';
   }
 }
 function takePhoto() {
   let video = document.getElementById('video');
-  if (!video.videoWidth) { alert("Camera Innum Load Aagala! 2 Sec Wait Pannu!"); return; }
+  if (!video.videoWidth) { alert("Camera is still loading! Please wait 2 seconds!"); return; }
   let canvas = document.getElementById('canvas');
   canvas.width = video.videoWidth; canvas.height = video.videoHeight;
   canvas.getContext('2d').drawImage(video, 0, 0);
   document.getElementById('preview').src = canvas.toDataURL('image/png');
   document.getElementById('preview').style.display = 'block';
+  document.getElementById('camError').innerText = "";
   closeCamera();
   canvas.toBlob(blob => {
     let file = new File([blob], "camera_photo.png", {type: "image/png"});
@@ -101,10 +102,12 @@ function closeCamera() {
   document.getElementById('cameraBox').style.display = 'none';
 }
 document.getElementById('cameraInput').addEventListener('change', function(e){
+  document.getElementById('camError').innerText = "";
   let file = e.target.files[0];
   if(file){ document.getElementById('preview').src = URL.createObjectURL(file); document.getElementById('preview').style.display = 'block'; let dt = new DataTransfer(); dt.items.add(file); document.getElementById('fileInput').files = dt.files; }
 });
 document.getElementById('fileInput').addEventListener('change', function(e){
+  document.getElementById('camError').innerText = "";
   let file = e.target.files[0];
   if(file){ document.getElementById('preview').src = URL.createObjectURL(file); document.getElementById('preview').style.display = 'block'; }
 });
