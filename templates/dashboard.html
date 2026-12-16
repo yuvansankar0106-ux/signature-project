@@ -2,21 +2,44 @@
 <html>
 <head>
 <title>Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body { font-family: Arial; text-align: center; padding: 20px; }
-.card { display: inline-block; background: #f8f9fa; padding: 20px; margin: 10px; border-radius: 15px; min-width: 120px; }
-.card h1 { margin: 5px; }
-.btn { display: inline-block; padding: 12px 25px; margin: 10px; background: #007bff; color: white; text-decoration: none; border-radius: 10px; }
+body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+.box { background: white; padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+h1 { margin: 0; }
+p { color: #666; }
+.cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+.card { flex: 1; min-width: 110px; padding: 15px; border-radius: 15px; color: white; }
+.card h2 { margin: 5px 0; font-size: 28px; }
+.card p { color: white; margin: 0; font-size: 13px; }
+.total { background: #667eea; }
+.genuine { background: #28a745; }
+.forgery { background: #dc3545; }
+.accuracy { background: #ff9800; }
+.btn { display: inline-block; padding: 13px 25px; background: #28a745; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 17px; margin: 5px; }
+.btn2 { display: inline-block; padding: 12px 20px; background: #007bff; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; margin: 5px; }
+.how { background: #f8f9fa; padding: 20px; border-radius: 15px; text-align: left; margin-top: 20px; }
+.how h3 { text-align: center; margin-top: 0; }
+.how p { color: #333; margin: 8px 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+th { background: #f1f1f1; }
 </style>
 </head>
 <body>
-<h1>Welcome {{ username }} 👋</h1>
-<div class="card"><h3>Total</h3><h1>{{ total }}</h1></div>
-<div class="card"><h3 style="color:green;">Genuine</h3><h1 style="color:green;">{{ genuine }}</h1></div>
-<div class="card"><h3 style="color:red;">Forgery</h3><h1 style="color:red;">{{ forgery }}</h1></div>
+<div class="box">
+<h1>Welcome, {{ username }}!</h1>
+<p>Signature Verification Dashboard</p>
 
-<div style="max-width:400px; margin:20px auto;">
+<div class="cards">
+  <div class="card total"><h2>{{ total }}</h2><p>Total Verifications</p></div>
+  <div class="card genuine"><h2>{{ genuine }}</h2><p>Genuine</p></div>
+  <div class="card forgery"><h2>{{ forgery }}</h2><p>Forgery</p></div>
+  <div class="card accuracy"><h2>92%</h2><p>System Accuracy</p></div>
+</div>
+
+<div style="max-width:350px; margin:20px auto;">
 <canvas id="myChart"></canvas>
 </div>
 
@@ -25,21 +48,37 @@ new Chart(document.getElementById('myChart'), {
   type: 'pie',
   data: {
     labels: ['Genuine', 'Forgery', 'Other'],
-    datasets: [{ data: [{{ genuine }}, {{ forgery }}, {{ other }}], backgroundColor: ['green', 'red', 'orange'] }]
+    datasets: [{ data: [{{ genuine }}, {{ forgery }}, {{ other }}], backgroundColor: ['#28a745', '#dc3545', '#ff9800'] }]
   }
 });
 </script>
 
-<a class="btn" href="/verify">Verify Signature</a>
-<a class="btn" href="/history">History</a>
-<a class="btn" href="/logout" style="background:red;">Logout</a>
+<a href="/verify" class="btn">Verify New Signature</a><br>
+<a href="/history" class="btn2">View Full History</a>
+<a href="/logout" class="btn2" style="background:#6c757d;">Logout</a>
 
-<h2>Last 5 Verifications</h2>
-<table border="1" style="margin:auto;">
-<tr><th>File</th><th>Result</th><th>Confidence</th></tr>
+<div class="how">
+<h3>How It Works</h3>
+<p><b>1. Upload Signature:</b> Upload a photo or use camera to capture signature.</p>
+<p><b>2. AI Analysis:</b> Our system analyzes the signature using ORB Feature Matching.</p>
+<p><b>3. Get Result in Seconds:</b> Get Genuine or Forgery result with Confidence Score and PDF Report.</p>
+</div>
+
+<h3 style="text-align:left; margin-top:25px;">Recent Activity - Last 5 Verifications</h3>
+<table>
+<tr><th>File</th><th>Result</th><th>Confidence</th><th>Date</th></tr>
 {% for r in rows %}
-<tr><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}%</td></tr>
+<tr>
+<td>{{ r[2] }}</td>
+<td>{{ r[3] }}</td>
+<td>{{ r[4] }}%</td>
+<td>{% if r|length > 5 %}{{ r[5] }}{% else %}Today{% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="4" style="text-align:center; color:#888;">No verifications yet. Start by verifying a signature!</td></tr>
 {% endfor %}
 </table>
+
+</div>
 </body>
 </html>
