@@ -1,113 +1,28 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Verify Signature</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login</title>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
-.box { background: white; padding: 25px; border-radius: 20px; max-width: 450px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-h1 { margin: 0 0 10px 0; }
-h3 { margin: 20px 0 5px 0; }
-button, .btn { padding: 12px 20px; font-size: 16px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 10px; cursor: pointer; }
-input[type=file] { margin: 10px; }
-#cameraBox { display: none; margin-top: 15px; }
-video { width: 100%; max-width: 400px; border: 2px solid black; border-radius: 10px; background: #000; }
-canvas { display: none; }
-img { width: 100%; max-width: 400px; margin-top: 10px; border: 2px solid green; border-radius: 10px; }
-.verifyBtn { background: #28a745 !important; font-weight: bold; width: 90%; }
-.resultBox { background: #f8f9fa; margin-top: 20px; padding: 20px; border-radius: 15px; }
+body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; display: flex; justify-content: center; align-items: center; margin: 0; }
+.box { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 350px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+h1 { margin: 0 0 5px 0; }
+p { color: #666; }
+input { width: 100%; padding: 13px; margin: 8px 0; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; }
+button { width: 100%; padding: 13px; background: #667eea; color: white; border: none; border-radius: 10px; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 10px; }
 a { color: #667eea; font-weight: bold; text-decoration: none; }
 </style>
 </head>
 <body>
 <div class="box">
-<h1>✍️ Verify Signature</h1>
-
-<form id="verifyForm" action="/verify" method="POST" enctype="multipart/form-data">
-  <h3>Option 1: File Upload</h3>
-  <input type="file" name="signature" id="fileInput" accept="image/*">
-  <br>
-  <h3>Option 2: Direct Camera</h3>
-  <input type="file" name="signature_camera" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
-  <button type="button" onclick="document.getElementById('cameraInput').click()">📸 Open Camera</button>
-  <br>
-  <button type="button" onclick="openLiveCamera()">🎥 Live Camera</button>
-  <p id="camError" style="color:red; font-weight:bold;"></p>
-
-  <div id="cameraBox">
-    <video id="video" autoplay playsinline muted></video><br>
-    <button type="button" onclick="takePhoto()">📷 Photo Edu</button>
-    <button type="button" onclick="closeCamera()">Close</button>
-    <canvas id="canvas"></canvas>
-  </div>
-
-  <div><img id="preview" style="display:none;"></div>
-  <br>
-  <button type="submit" class="verifyBtn">✅ Verify</button>
+<h1>✍️ Signature Verify</h1>
+<p>Welcome Back! Login Pannu</p>
+<form method="POST">
+<input type="text" name="username" placeholder="Username" required>
+<input type="password" name="password" placeholder="Password" required>
+<button type="submit">Login</button>
 </form>
-
-<br><a href="/dashboard">⬅ Back to Dashboard</a>
-
-{% if result %}
-<div class="resultBox">
-  <h2>{{ result }}</h2>
-  <h1 style="font-size:50px; margin:5px;">{{ confidence }}%</h1>
-  <p>Confidence Score</p>
-  {% if confidence >= 75 %}
-    <p style="color:green; font-weight:bold;">✅ Genuine - Match Aayiduchu!</p>
-  {% elif confidence >= 50 %}
-    <p style="color:orange; font-weight:bold;">⚠️ Doubt - Manual ah Check Pannunga!</p>
-  {% else %}
-    <p style="color:red; font-weight:bold;">❌ Forgery Suspected!</p>
-  {% endif %}
-  <br>
-  <a href="/download_report?result={{ result }}&confidence={{ confidence }}" style="display:inline-block; background:#dc3545; color:white; padding:12px 25px; border-radius:10px; text-decoration:none; font-weight:bold;">📄 Download PDF Report</a>
+<br>
+New User? <a href="/register">Register Here</a>
 </div>
-{% endif %}
-</div>
-
-<script>
-let stream = null;
-async function openLiveCamera() {
-  document.getElementById('camError').innerText = "";
-  document.getElementById('cameraBox').style.display = 'block';
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    let video = document.getElementById('video');
-    video.srcObject = stream;
-    await video.play();
-  } catch(e) {
-    document.getElementById('camError').innerText = "Camera Allow Pannunga! Illana Option 1 File Upload Use Pannunga!";
-    document.getElementById('cameraBox').style.display = 'none';
-  }
-}
-function takePhoto() {
-  let video = document.getElementById('video');
-  if (!video.videoWidth) { alert("Camera Innum Load Aagala! 2 Sec Wait Pannu!"); return; }
-  let canvas = document.getElementById('canvas');
-  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-  canvas.getContext('2d').drawImage(video, 0, 0);
-  document.getElementById('preview').src = canvas.toDataURL('image/png');
-  document.getElementById('preview').style.display = 'block';
-  closeCamera();
-  canvas.toBlob(blob => {
-    let file = new File([blob], "camera_photo.png", {type: "image/png"});
-    let dt = new DataTransfer(); dt.items.add(file);
-    document.getElementById('fileInput').files = dt.files;
-  }, 'image/png');
-}
-function closeCamera() {
-  if(stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-  document.getElementById('cameraBox').style.display = 'none';
-}
-document.getElementById('cameraInput').addEventListener('change', function(e){
-  let file = e.target.files[0];
-  if(file){ document.getElementById('preview').src = URL.createObjectURL(file); document.getElementById('preview').style.display = 'block'; let dt = new DataTransfer(); dt.items.add(file); document.getElementById('fileInput').files = dt.files; }
-});
-document.getElementById('fileInput').addEventListener('change', function(e){
-  let file = e.target.files[0];
-  if(file){ document.getElementById('preview').src = URL.createObjectURL(file); document.getElementById('preview').style.display = 'block'; }
-});
-</script>
 </body>
 </html>
