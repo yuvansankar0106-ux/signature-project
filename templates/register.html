@@ -1,8 +1,28 @@
 <!DOCTYPE html>
-<html><head><title>Register</title><link rel="stylesheet" href="/static/css/style.css"></head>
-<body><div class="box"><h2>Register</h2>
-<form method="POST" action="/register">
+<html>
+<head>
+<title>Register</title>
+<style>
+body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; display: flex; justify-content: center; align-items: center; margin: 0; }
+.box { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 350px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+h1 { margin: 0 0 5px 0; }
+p { color: #666; }
+input { width: 100%; padding: 13px; margin: 8px 0; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; }
+button { width: 100%; padding: 13px; background: #667eea; color: white; border: none; border-radius: 10px; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+a { color: #667eea; font-weight: bold; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="box">
+<h1>✍️ Signature Verify</h1>
+<p>Create Your Account</p>
+<form method="POST">
 <input type="text" name="username" placeholder="Username" required>
 <input type="password" name="password" placeholder="Password" required>
-<button type="submit">Register</button></form>
-<p>Already Have Account? <a href="/login">Login Here</a></p></div></body></html>
+<button type="submit">Register</button>
+</form>
+<br>
+Already Have Account? <a href="/login">Login Here</a>
+</div>
+</body>
+</html>
