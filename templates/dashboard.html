@@ -1,7 +1,45 @@
 <!DOCTYPE html>
-<html><head><title>Dashboard</title><link rel="stylesheet" href="/static/css/style.css"></head>
-<body><div class="box"><h2>Welcome {{ username }} 👋</h2>
-<p>Signature Verification System</p>
-<a href="/verify"><button>Verify Signature</button></a><br><br>
-<a href="/history"><button>View History</button></a><br><br>
-<a href="/logout">Logout</a></div></body></html>
+<html>
+<head>
+<title>Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; text-align: center; padding: 20px; }
+.card { display: inline-block; background: #f8f9fa; padding: 20px; margin: 10px; border-radius: 15px; min-width: 120px; }
+.card h1 { margin: 5px; }
+.btn { display: inline-block; padding: 12px 25px; margin: 10px; background: #007bff; color: white; text-decoration: none; border-radius: 10px; }
+</style>
+</head>
+<body>
+<h1>Welcome {{ username }} 👋</h1>
+<div class="card"><h3>Total</h3><h1>{{ total }}</h1></div>
+<div class="card"><h3 style="color:green;">Genuine</h3><h1 style="color:green;">{{ genuine }}</h1></div>
+<div class="card"><h3 style="color:red;">Forgery</h3><h1 style="color:red;">{{ forgery }}</h1></div>
+
+<div style="max-width:400px; margin:20px auto;">
+<canvas id="myChart"></canvas>
+</div>
+
+<script>
+new Chart(document.getElementById('myChart'), {
+  type: 'pie',
+  data: {
+    labels: ['Genuine', 'Forgery', 'Other'],
+    datasets: [{ data: [{{ genuine }}, {{ forgery }}, {{ other }}], backgroundColor: ['green', 'red', 'orange'] }]
+  }
+});
+</script>
+
+<a class="btn" href="/verify">Verify Signature</a>
+<a class="btn" href="/history">History</a>
+<a class="btn" href="/logout" style="background:red;">Logout</a>
+
+<h2>Last 5 Verifications</h2>
+<table border="1" style="margin:auto;">
+<tr><th>File</th><th>Result</th><th>Confidence</th></tr>
+{% for r in rows %}
+<tr><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}%</td></tr>
+{% endfor %}
+</table>
+</body>
+</html>

@@ -7,7 +7,7 @@ body { font-family: Arial; text-align: center; padding: 20px; }
 button, .btn { padding: 12px 20px; font-size: 16px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 8px; cursor: pointer; }
 input { margin: 10px; }
 #cameraBox { display: none; margin-top: 15px; }
-video { width: 90%; max-width: 400px; border: 2px solid black; border-radius: 10px; }
+video { width: 90%; max-width: 400px; border: 2px solid black; border-radius: 10px; background: #000; }
 canvas { display: none; }
 img { width: 90%; max-width: 400px; margin-top: 10px; border: 2px solid green; }
 </style>
@@ -17,21 +17,20 @@ img { width: 90%; max-width: 400px; margin-top: 10px; border: 2px solid green; }
 <h1>Verify Signature</h1>
 
 <form id="verifyForm" action="/verify" method="POST" enctype="multipart/form-data">
-
   <h3>Option 1: File Upload</h3>
   <input type="file" name="signature" id="fileInput" accept="image/*">
   <br>
 
   <h3>Option 2: Direct Camera</h3>
-  <!-- Phone la idha click panna camera direct ah open aagum -->
   <input type="file" name="signature_camera" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
   <button type="button" onclick="document.getElementById('cameraInput').click()">📸 Open Camera</button>
   <br>
 
   <button type="button" onclick="openLiveCamera()">🎥 Live Camera Open Pannu</button>
+  <p id="camError" style="color:red; font-weight:bold;"></p>
 
   <div id="cameraBox">
-    <video id="video" autoplay playsinline></video><br>
+    <video id="video" autoplay playsinline muted></video><br>
     <button type="button" onclick="takePhoto()">📷 Photo Edu</button>
     <button type="button" onclick="closeCamera()">Close</button>
     <canvas id="canvas"></canvas>
@@ -53,13 +52,6 @@ img { width: 90%; max-width: 400px; margin-top: 10px; border: 2px solid green; }
   <h2>{{ result }}</h2>
   <h1 style="font-size:50px; margin:5px;">{{ confidence }}%</h1>
   <p>Confidence Score</p>
-
-  <div style="background:#ddd; border-radius:20px; height:28px; overflow:hidden; max-width:400px; margin:auto;">
-    <div style="width:{{ confidence }}%; background:{% if confidence >= 75 %}green{% elif confidence >= 50 %}orange{% else %}red; height:100%; color:white; line-height:28px;">
-      {{ confidence }}%
-    </div>
-  </div>
-
   {% if confidence >= 75 %}
     <p style="color:green; font-weight:bold;">✅ Genuine - Match Aayiduchu!</p>
   {% elif confidence >= 50 %}
@@ -67,35 +59,34 @@ img { width: 90%; max-width: 400px; margin-top: 10px; border: 2px solid green; }
   {% else %}
     <p style="color:red; font-weight:bold;">❌ Forgery Suspected!</p>
   {% endif %}
+  <br>
+  <a href="/download_report?result={{ result }}&confidence={{ confidence }}" style="display:inline-block; background:#dc3545; color:white; padding:12px 25px; border-radius:10px; text-decoration:none; font-weight:bold;">📄 Download PDF Report</a>
 </div>
 {% endif %}
-<hr>
-<h2>Result: {{ result }}</h2>
-<h3>Confidence: {{ confidence }}</h3>
-<a href="/download_report?result={{ result }}&confidence={{ confidence }}" 
-   style="display:inline-block; background:#dc3545; color:white; padding:12px 25px; border-radius:10px; text-decoration:none; font-weight:bold; margin-top:15px;">
-   📄 Download PDF Report
-</a>
-{% endif %}
+
 <script>
 let stream = null;
-let cameraPhotoTaken = false;
 
-function openLiveCamera() {
+async function openLiveCamera() {
+  document.getElementById('camError').innerText = "";
   document.getElementById('cameraBox').style.display = 'block';
-  navigator.mediaDevices.getUserMedia({ video: true })
-    .then(s => {
-      stream = s;
-      document.getElementById('video').srcObject = s;
-    })
-    .catch(e => {
-      alert("Live camera work aagala. Phone la Open Camera button ah use pannu!");
-      document.getElementById('cameraInput').click();
-    });
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Browser support illa");
+    }
+    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    let video = document.getElementById('video');
+    video.srcObject = stream;
+    await video.play();
+  } catch(e) {
+    document.getElementById('camError').innerText = "Camera Allow Pannunga! Address Bar la Camera Icon ah Click Panni Allow Kudunga! Illana Option 1 File Upload Use Pannunga!";
+    document.getElementById('cameraBox').style.display = 'none';
+  }
 }
 
 function takePhoto() {
   let video = document.getElementById('video');
+  if (!video.videoWidth) { alert("Camera Innum Load Aagala! 2 Sec Wait Pannu!"); return; }
   let canvas = document.getElementById('canvas');
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
@@ -103,9 +94,7 @@ function takePhoto() {
   let dataUrl = canvas.toDataURL('image/png');
   document.getElementById('preview').src = dataUrl;
   document.getElementById('preview').style.display = 'block';
-  cameraPhotoTaken = true;
   closeCamera();
-  // Photo va file ah maathi form la set pannu
   canvas.toBlob(blob => {
     let file = new File([blob], "camera_photo.png", {type: "image/png"});
     let dt = new DataTransfer();
@@ -115,22 +104,16 @@ function takePhoto() {
 }
 
 function closeCamera() {
-  if(stream) {
-    stream.getTracks().forEach(t => t.stop());
-    stream = null;
-  }
+  if(stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   document.getElementById('cameraBox').style.display = 'none';
 }
 
-// Camera la edutha photo preview kaamikkanum
 document.getElementById('cameraInput').addEventListener('change', function(e){
   let file = e.target.files[0];
   if(file){
     document.getElementById('preview').src = URL.createObjectURL(file);
     document.getElementById('preview').style.display = 'block';
-    // Antha file va main file input la podu
-    let dt = new DataTransfer();
-    dt.items.add(file);
+    let dt = new DataTransfer(); dt.items.add(file);
     document.getElementById('fileInput').files = dt.files;
   }
 });

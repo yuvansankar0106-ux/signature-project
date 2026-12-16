@@ -1,0 +1,20 @@
+<h1>Admin Panel 👑</h1>
+<h3>Total Verifications: {{ total }}</h3>
+
+<h2>Registered Users</h2>
+<table border="1">
+<tr><th>Username</th></tr>
+{% for u in users %}
+<tr><td>{{ u[1] }}</td></tr>
+{% endfor %}
+</table>
+
+<h2>All Verifications</h2>
+<table border="1">
+<tr><th>User</th><th>File</th><th>Result</th><th>Confidence</th></tr>
+{% for h in history_all %}
+<tr><td>{{ h[1] }}</td><td>{{ h[2] }}</td><td>{{ h[3] }}</td><td>{{ h[4] }}%</td></tr>
+{% endfor %}
+</table>
+<br>
+<a href="/logout">Logout</a>
