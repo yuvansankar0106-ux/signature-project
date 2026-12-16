@@ -8,7 +8,7 @@ body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2)
 .box { background: white; padding: 25px; border-radius: 20px; max-width: 450px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
 h1 { margin: 0 0 10px 0; }
 h3 { margin: 20px 0 5px 0; }
-button, .btn { padding: 12px 20px; font-size: 16px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 10px; cursor: pointer; }
+button { padding: 12px 20px; font-size: 16px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 10px; cursor: pointer; }
 input[type=file] { margin: 10px; }
 #cameraBox { display: none; margin-top: 15px; }
 video { width: 100%; max-width: 400px; border: 2px solid black; border-radius: 10px; background: #000; }
@@ -22,8 +22,7 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
 <body>
 <div class="box">
 <h1>✍️ Verify Signature</h1>
-
-<form id="verifyForm" action="/verify" method="POST" enctype="multipart/form-data">
+<form action="/verify" method="POST" enctype="multipart/form-data">
   <h3>Option 1: File Upload</h3>
   <input type="file" name="signature" id="fileInput" accept="image/*">
   <br>
@@ -33,21 +32,17 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
   <br>
   <button type="button" onclick="openLiveCamera()">🎥 Live Camera</button>
   <p id="camError" style="color:red; font-weight:bold;"></p>
-
   <div id="cameraBox">
     <video id="video" autoplay playsinline muted></video><br>
     <button type="button" onclick="takePhoto()">📷 Capture Photo</button>
     <button type="button" onclick="closeCamera()">Close</button>
     <canvas id="canvas"></canvas>
   </div>
-
   <div><img id="preview" style="display:none;"></div>
   <br>
   <button type="submit" class="verifyBtn">✅ Verify</button>
 </form>
-
 <br><a href="/dashboard">⬅ Back to Dashboard</a>
-
 {% if result %}
 <div class="resultBox">
   <h2>{{ result }}</h2>
@@ -65,14 +60,13 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
 </div>
 {% endif %}
 </div>
-
 <script>
 let stream = null;
 async function openLiveCamera() {
   document.getElementById('camError').innerText = "";
   document.getElementById('cameraBox').style.display = 'block';
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
     let video = document.getElementById('video');
     video.srcObject = stream;
     await video.play();
