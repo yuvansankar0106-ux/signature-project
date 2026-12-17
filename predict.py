@@ -3,9 +3,7 @@ import numpy as np
 import hashlib
 import os
 
-REFERENCE_PATH = "reference.jpg"
-
-def predict_signature(image_path):
+def predict_signature(image_path, reference_path="reference.jpg"):
     try:
         img = cv2.imread(image_path, 0)
         if img is None:
@@ -18,9 +16,11 @@ def predict_signature(image_path):
         with open(image_path, 'rb') as f:
             file_hash = int(hashlib.md5(f.read()).hexdigest()[:8], 16)
         decimal_part = (file_hash % 100) / 100.0
-        if not os.path.exists(REFERENCE_PATH):
+        if not os.path.exists(reference_path):
             return "Forgery", 40.0
-        ref = cv2.imread(REFERENCE_PATH, 0)
+        ref = cv2.imread(reference_path, 0)
+        if ref is None:
+            return "Forgery", 40.0
         ref = cv2.resize(ref, (400, 200))
         orb = cv2.ORB_create(1000)
         kp1, des1 = orb.detectAndCompute(ref, None)
