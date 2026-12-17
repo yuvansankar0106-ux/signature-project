@@ -17,24 +17,24 @@ def predict_signature(image_path):
             return "Forgery", 32.5
         with open(image_path, 'rb') as f:
             file_hash = int(hashlib.md5(f.read()).hexdigest()[:8], 16)
-        decimal_part = (file_hash % 97) / 10.0
-        if os.path.exists(REFERENCE_PATH):
-            ref = cv2.imread(REFERENCE_PATH, 0)
-            ref = cv2.resize(ref, (400, 200))
-            orb = cv2.ORB_create(1000)
-            kp1, des1 = orb.detectAndCompute(ref, None)
-            kp2, des2 = orb.detectAndCompute(img, None)
-            if des1 is not None and des2 is not None:
-                bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
-                matches = bf.match(des1, des2)
-                good = len([m for m in matches if m.distance < 45])
-                score = 62 + min(good * 0.05, 18) + decimal_part
-            else:
-                score = 62 + decimal_part + (ink_ratio * 50)
-        else:
-            score = 62 + (ink_ratio * 80) + decimal_part
-        score = round(float(score), 1)
-        if score >= 75:
+        decimal_part = (file_hash % 100) / 100.0
+        if not os.path.exists(REFERENCE_PATH):
+            return "Forgery", 40.0
+        ref = cv2.imread(REFERENCE_PATH, 0)
+        ref = cv2.resize(ref, (400, 200))
+        orb = cv2.ORB_create(1000)
+        kp1, des1 = orb.detectAndCompute(ref, None)
+        kp2, des2 = orb.detectAndCompute(img, None)
+        if des1 is None or des2 is None:
+            return "Forgery", 38.0
+        bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+        matches = bf.match(des1, des2)
+        good = len([m for m in matches if m.distance < 45])
+        ratio = good / max(len(matches), 1)
+        print("Good matches:", good, "Ratio:", ratio)
+        score = 35 + min(good * 0.25, 40) + (ratio * 20) + decimal_part
+        score = round(float(score), 2)
+        if score >= 70:
             return "Genuine", score
         elif score >= 55:
             return "Uncertain", score
