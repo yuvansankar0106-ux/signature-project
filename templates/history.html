@@ -20,6 +20,8 @@ h1 { text-align: center; margin: 0 0 5px 0; }
 .fill { height: 100%; border-radius: 10px; }
 .empty { text-align: center; color: #888; padding: 30px 0; }
 .back { display: block; text-align: center; margin-top: 20px; color: #667eea; font-weight: bold; text-decoration: none; }
+.deleteBtn { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+.clearBtn { display: block; width: 100%; background: #dc3545; color: white; border: none; padding: 13px; border-radius: 10px; font-weight: bold; font-size: 16px; cursor: pointer; margin-bottom: 20px; }
 </style>
 </head>
 <body>
@@ -28,6 +30,10 @@ h1 { text-align: center; margin: 0 0 5px 0; }
 <p class="sub">Your previous signature results</p>
 
 {% if history %}
+  <form method="POST" action="/clear_history" onsubmit="return confirm('Delete ALL history?')">
+    <button type="submit" class="clearBtn">🗑️ Clear All History</button>
+  </form>
+
   {% for row in history %}
   <div class="card">
     <div class="file">🖼️ {{ row[2] }}</div>
@@ -50,6 +56,9 @@ h1 { text-align: center; margin: 0 0 5px 0; }
         <div class="fill" style="width: {{ row[4] }}%; background: #dc3545;"></div>
       {% endif %}
     </div>
+    <form method="POST" action="/delete_history/{{ row[0] }}" onsubmit="return confirm('Delete this history?')">
+      <button type="submit" class="deleteBtn">🗑️ Delete</button>
+    </form>
   </div>
   {% endfor %}
 {% else %}

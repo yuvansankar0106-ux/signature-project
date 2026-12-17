@@ -135,6 +135,26 @@ def history():
     conn.close()
     return render_template('history.html', history=rows)
 
+@app.route('/delete_history/<int:history_id>', methods=['POST'])
+def delete_history(history_id):
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    conn = get_db()
+    conn.execute("DELETE FROM history WHERE id=? AND username=?", (history_id, session['username']))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('history'))
+
+@app.route('/clear_history', methods=['POST'])
+def clear_history():
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    conn = get_db()
+    conn.execute("DELETE FROM history WHERE username=?", (session['username'],))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('history'))
+
 @app.route('/admin')
 def admin():
     if 'username' not in session or session['username'] != 'admin':
