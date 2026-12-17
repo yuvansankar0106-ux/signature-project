@@ -13,6 +13,9 @@ input[type=file] { margin: 10px; }
 img, video { width: 100%; max-width: 400px; margin-top: 10px; border: 2px solid green; border-radius: 10px; }
 .verifyBtn { background: #28a745 !important; font-weight: bold; width: 90%; }
 .captureBtn { background: #dc3545 !important; font-weight: bold; }
+.clearBtn { background: #6c757d !important; }
+.useBtn { background: #fd7e14 !important; font-weight: bold; }
+#drawPad { width: 100%; max-width: 400px; height: 200px; background: white; border: 2px dashed #667eea; border-radius: 10px; margin-top: 10px; touch-action: none; cursor: crosshair; }
 .resultBox { background: #f8f9fa; margin-top: 20px; padding: 20px; border-radius: 15px; }
 a { color: #667eea; font-weight: bold; text-decoration: none; }
 </style>
@@ -26,7 +29,7 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
   <div><img id="refPreview" style="display:none;"></div>
 
   <h3>2. Check Signature</h3>
-  <p>📁 Upload a photo, or 📷 Use Live Camera</p>
+  <p>📁 Upload a photo, or 📷 Use Live Camera, or ✍️ Draw below</p>
   <input type="file" name="signature" id="fileInput" accept="image/*" required>
   <div><img id="preview" style="display:none;"></div>
 
@@ -36,6 +39,12 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
   </div>
   <button type="button" id="startBtn">📷 Start Camera</button>
   <button type="button" id="captureBtn" class="captureBtn" style="display:none;">📸 Capture Photo</button>
+
+  <h3>✍️ Drawing Pad</h3>
+  <canvas id="drawPad" width="400" height="200"></canvas>
+  <br>
+  <button type="button" id="clearBtn" class="clearBtn">🧹 Clear</button>
+  <button type="button" id="useDrawBtn" class="useBtn">✅ Use This Signature</button>
 
   <br>
   <button type="submit" class="verifyBtn">✅ Verify</button>
@@ -99,8 +108,57 @@ document.getElementById('captureBtn').addEventListener('click', function(){
     video.style.display = 'none';
     document.getElementById('captureBtn').style.display = 'none';
     document.getElementById('startBtn').style.display = 'inline-block';
-    alert('Photo capture aayiduchu! Ippo Verify click pannu ✅');
+    alert('Photo captured! Now click Verify ✅');
   }, 'image/jpeg');
+});
+
+// Drawing Pad
+let pad = document.getElementById('drawPad');
+let ctx = pad.getContext('2d');
+ctx.fillStyle = 'white';
+ctx.fillRect(0, 0, pad.width, pad.height);
+ctx.lineWidth = 3;
+ctx.lineCap = 'round';
+ctx.strokeStyle = 'black';
+let drawing = false;
+
+function getPos(e){
+  let rect = pad.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (pad.width / rect.width),
+    y: (e.clientY - rect.top) * (pad.height / rect.height)
+  };
+}
+pad.addEventListener('pointerdown', function(e){
+  drawing = true;
+  let p = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+});
+pad.addEventListener('pointermove', function(e){
+  if(!drawing) return;
+  let p = getPos(e);
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+});
+pad.addEventListener('pointerup', function(){ drawing = false; });
+pad.addEventListener('pointerleave', function(){ drawing = false; });
+
+document.getElementById('clearBtn').addEventListener('click', function(){
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, pad.width, pad.height);
+});
+
+document.getElementById('useDrawBtn').addEventListener('click', function(){
+  pad.toBlob(function(blob){
+    let file = new File([blob], 'drawn_signature.png', { type: 'image/png' });
+    let dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('fileInput').files = dt.files;
+    document.getElementById('preview').src = URL.createObjectURL(blob);
+    document.getElementById('preview').style.display = 'block';
+    alert('Drawing saved! Now click Verify ✅');
+  }, 'image/png');
 });
 </script>
 </body>
