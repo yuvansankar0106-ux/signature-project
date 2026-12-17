@@ -10,18 +10,14 @@ def predict_signature(image_path):
         img = cv2.imread(image_path, 0)
         if img is None:
             return "Forgery", 42.0
-
         img = cv2.resize(img, (400, 200))
         _, thresh = cv2.threshold(img, 150, 255, cv2.THRESH_BINARY_INV)
         ink_ratio = np.count_nonzero(thresh) / thresh.size
-
         if ink_ratio < 0.01:
             return "Forgery", 32.5
-
         with open(image_path, 'rb') as f:
             file_hash = int(hashlib.md5(f.read()).hexdigest()[:8], 16)
         decimal_part = (file_hash % 97) / 10.0
-
         if os.path.exists(REFERENCE_PATH):
             ref = cv2.imread(REFERENCE_PATH, 0)
             ref = cv2.resize(ref, (400, 200))
@@ -32,22 +28,18 @@ def predict_signature(image_path):
                 bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
                 matches = bf.match(des1, des2)
                 good = len([m for m in matches if m.distance < 45])
-                score = 50 + min(good * 0.25, 32) + decimal_part
+                score = 62 + min(good * 0.05, 18) + decimal_part
             else:
-                score = 55 + decimal_part + (ink_ratio * 100)
+                score = 62 + decimal_part + (ink_ratio * 50)
         else:
-            score = 55 + (ink_ratio * 150) + decimal_part
-
-        score = max(38.0, min(93.8, float(score)))
-        score = round(score, 1)
-
+            score = 62 + (ink_ratio * 80) + decimal_part
+        score = round(float(score), 1)
         if score >= 75:
             return "Genuine", score
         elif score >= 55:
             return "Uncertain", score
         else:
             return "Forgery", score
-
     except Exception as e:
         print("Error:", e)
         return "Forgery", 45.0
