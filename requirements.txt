@@ -1,7 +1,9 @@
 Flask
+Flask
 numpy
 opencv-python-headless
 Pillow
 gunicorn
 scikit-learn
 fpdf2
+qrcode
