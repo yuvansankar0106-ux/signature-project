@@ -10,11 +10,9 @@ h1 { margin: 0 0 10px 0; }
 h3 { margin: 20px 0 5px 0; }
 button { padding: 12px 20px; font-size: 16px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 10px; cursor: pointer; }
 input[type=file] { margin: 10px; }
-#cameraBox { display: none; margin-top: 15px; }
-video { width: 100%; max-width: 400px; border: 2px solid black; border-radius: 10px; background: #000; }
-canvas { display: none; }
-img { width: 100%; max-width: 400px; margin-top: 10px; border: 2px solid green; border-radius: 10px; }
+img, video { width: 100%; max-width: 400px; margin-top: 10px; border: 2px solid green; border-radius: 10px; }
 .verifyBtn { background: #28a745 !important; font-weight: bold; width: 90%; }
+.captureBtn { background: #dc3545 !important; font-weight: bold; }
 .resultBox { background: #f8f9fa; margin-top: 20px; padding: 20px; border-radius: 15px; }
 a { color: #667eea; font-weight: bold; text-decoration: none; }
 </style>
@@ -23,22 +21,22 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
 <div class="box">
 <h1>✍️ Verify Signature</h1>
 <form action="/verify" method="POST" enctype="multipart/form-data">
-  <h3>Option 1: File Upload</h3>
-  <input type="file" name="signature" id="fileInput" accept="image/*">
-  <br>
-  <h3>Option 2: Direct Camera</h3>
-  <input type="file" name="signature_camera" id="cameraInput" accept="image/*" capture="environment" style="display:none;">
-  <button type="button" onclick="document.getElementById('cameraInput').click()">📸 Open Camera</button>
-  <br>
-  <button type="button" onclick="openLiveCamera()">🎥 Live Camera</button>
-  <p id="camError" style="color:red; font-weight:bold;"></p>
-  <div id="cameraBox">
-    <video id="video" autoplay playsinline muted></video><br>
-    <button type="button" onclick="takePhoto()">📷 Capture Photo</button>
-    <button type="button" onclick="closeCamera()">Close</button>
-    <canvas id="canvas"></canvas>
-  </div>
+  <h3>1. Original Signature</h3>
+  <input type="file" name="reference" id="refInput" accept="image/*" required>
+  <div><img id="refPreview" style="display:none;"></div>
+
+  <h3>2. Check Signature</h3>
+  <p>📁 Upload a photo, or 📷 Use Live Camera</p>
+  <input type="file" name="signature" id="fileInput" accept="image/*" required>
   <div><img id="preview" style="display:none;"></div>
+
+  <div>
+    <video id="camera" autoplay playsinline style="display:none;"></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+  </div>
+  <button type="button" id="startBtn">📷 Start Camera</button>
+  <button type="button" id="captureBtn" class="captureBtn" style="display:none;">📸 Capture Photo</button>
+
   <br>
   <button type="submit" class="verifyBtn">✅ Verify</button>
 </form>
@@ -48,9 +46,9 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
   <h2>{{ result }}</h2>
   <h1 style="font-size:50px; margin:5px;">{{ confidence }}%</h1>
   <p>Confidence Score</p>
-  {% if confidence >= 75 %}
+  {% if confidence >= 70 %}
     <p style="color:green; font-weight:bold;">✅ Genuine - Signature Matched Successfully!</p>
-  {% elif confidence >= 50 %}
+  {% elif confidence >= 55 %}
     <p style="color:orange; font-weight:bold;">⚠️ Uncertain - Please Verify Manually!</p>
   {% else %}
     <p style="color:red; font-weight:bold;">❌ Forgery Suspected!</p>
@@ -61,49 +59,48 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
 {% endif %}
 </div>
 <script>
-let stream = null;
-async function openLiveCamera() {
-  document.getElementById('camError').innerText = "";
-  document.getElementById('cameraBox').style.display = 'block';
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    let video = document.getElementById('video');
-    video.srcObject = stream;
-    await video.play();
-  } catch(e) {
-    document.getElementById('camError').innerText = "Please Allow Camera Access! Or Use Option 1 File Upload!";
-    document.getElementById('cameraBox').style.display = 'none';
-  }
-}
-function takePhoto() {
-  let video = document.getElementById('video');
-  if (!video.videoWidth) { alert("Camera is still loading! Please wait 2 seconds!"); return; }
-  let canvas = document.getElementById('canvas');
-  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-  canvas.getContext('2d').drawImage(video, 0, 0);
-  document.getElementById('preview').src = canvas.toDataURL('image/png');
-  document.getElementById('preview').style.display = 'block';
-  document.getElementById('camError').innerText = "";
-  closeCamera();
-  canvas.toBlob(blob => {
-    let file = new File([blob], "camera_photo.png", {type: "image/png"});
-    let dt = new DataTransfer(); dt.items.add(file);
-    document.getElementById('fileInput').files = dt.files;
-  }, 'image/png');
-}
-function closeCamera() {
-  if(stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-  document.getElementById('cameraBox').style.display = 'none';
-}
-document.getElementById('cameraInput').addEventListener('change', function(e){
-  document.getElementById('camError').innerText = "";
+document.getElementById('refInput').addEventListener('change', function(e){
   let file = e.target.files[0];
-  if(file){ document.getElementById('preview').src = URL.createObjectURL(file); document.getElementById('preview').style.display = 'block'; let dt = new DataTransfer(); dt.items.add(file); document.getElementById('fileInput').files = dt.files; }
+  if(file){ document.getElementById('refPreview').src = URL.createObjectURL(file); document.getElementById('refPreview').style.display = 'block'; }
 });
 document.getElementById('fileInput').addEventListener('change', function(e){
-  document.getElementById('camError').innerText = "";
   let file = e.target.files[0];
   if(file){ document.getElementById('preview').src = URL.createObjectURL(file); document.getElementById('preview').style.display = 'block'; }
+});
+
+let stream = null;
+document.getElementById('startBtn').addEventListener('click', async function(){
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    let video = document.getElementById('camera');
+    video.srcObject = stream;
+    video.style.display = 'block';
+    document.getElementById('captureBtn').style.display = 'inline-block';
+    this.style.display = 'none';
+  } catch(err) {
+    alert('Camera could not open: ' + err.message);
+  }
+});
+
+document.getElementById('captureBtn').addEventListener('click', function(){
+  let video = document.getElementById('camera');
+  let canvas = document.getElementById('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  canvas.toBlob(function(blob){
+    let file = new File([blob], 'camera_signature.jpg', { type: 'image/jpeg' });
+    let dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('fileInput').files = dt.files;
+    document.getElementById('preview').src = URL.createObjectURL(blob);
+    document.getElementById('preview').style.display = 'block';
+    if(stream){ stream.getTracks().forEach(t => t.stop()); }
+    video.style.display = 'none';
+    document.getElementById('captureBtn').style.display = 'none';
+    document.getElementById('startBtn').style.display = 'inline-block';
+    alert('Photo capture aayiduchu! Ippo Verify click pannu ✅');
+  }, 'image/jpeg');
 });
 </script>
 </body>

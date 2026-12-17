@@ -69,14 +69,20 @@ def verify():
     if 'username' not in session:
         return redirect(url_for('login'))
     if request.method == 'POST':
-        file = request.files['signature']
-        if file.filename == '' and 'signature_camera' in request.files:
+        file = request.files.get('signature')
+        if (file is None or file.filename == '') and 'signature_camera' in request.files:
             file = request.files['signature_camera']
-        if file.filename == '':
+        if file is None or file.filename == '':
             return redirect(url_for('verify'))
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
         file.save(filepath)
-        result, confidence = predict_signature(filepath)
+        ref_file = request.files.get('reference')
+        if ref_file is not None and ref_file.filename != '':
+            ref_filepath = os.path.join(app.config['UPLOAD_FOLDER'], 'ref_' + ref_file.filename)
+            ref_file.save(ref_filepath)
+        else:
+            ref_filepath = 'reference.jpg'
+        result, confidence = predict_signature(filepath, ref_filepath)
         conn = get_db()
         conn.execute("INSERT INTO history (username, filename, result, confidence) VALUES (?, ?, ?, ?)",
                      (session['username'], file.filename, result, str(confidence)))
