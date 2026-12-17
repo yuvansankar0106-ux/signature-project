@@ -64,6 +64,28 @@ def dashboard():
     conn.close()
     return render_template('dashboard.html', username=session['username'], total=total, genuine=genuine, forgery=forgery, other=other, rows=rows)
 
+@app.route('/profile', methods=['GET', 'POST'])
+def profile():
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    message = None
+    conn = get_db()
+    if request.method == 'POST':
+        old_password = request.form['old_password']
+        new_password = request.form['new_password']
+        user = conn.execute("SELECT * FROM users WHERE username=? AND password=?", (session['username'], old_password)).fetchone()
+        if user:
+            conn.execute("UPDATE users SET password=? WHERE username=?", (new_password, session['username']))
+            conn.commit()
+            message = "✅ Password changed successfully!"
+        else:
+            message = "❌ Old password is wrong!"
+    total = conn.execute("SELECT COUNT(*) FROM history WHERE username=?", (session['username'],)).fetchone()[0]
+    genuine = conn.execute("SELECT COUNT(*) FROM history WHERE username=? AND result LIKE '%Genuine%'", (session['username'],)).fetchone()[0]
+    forgery = conn.execute("SELECT COUNT(*) FROM history WHERE username=? AND result LIKE '%Forgery%'", (session['username'],)).fetchone()[0]
+    conn.close()
+    return render_template('profile.html', username=session['username'], total=total, genuine=genuine, forgery=forgery, message=message)
+
 @app.route('/verify', methods=['GET', 'POST'])
 def verify():
     if 'username' not in session:
