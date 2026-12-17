@@ -1,5 +1,62 @@
 <!DOCTYPE html>
-<html><head><title>History</title><link rel="stylesheet" href="/static/css/style.css"></head>
-<body><div class="box"><h2>History</h2>
-{% for h in history %}<p>{{ h['filename'] }} - {{ h['result'] }} - {{ h['confidence'] }}</p>{% else %}<p>History Illa</p>{% endfor %}
-<br><a href="/dashboard">Back</a></div></body></html>
+<html>
+<head>
+<title>History</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+.box { background: white; padding: 25px; border-radius: 20px; max-width: 700px; margin: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+h1 { text-align: center; margin: 0 0 5px 0; }
+.sub { text-align: center; color: #666; margin-bottom: 20px; }
+.card { background: #f8f9fa; border-radius: 15px; padding: 15px; margin-bottom: 12px; border-left: 6px solid #667eea; }
+.file { font-weight: bold; word-break: break-all; margin-bottom: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.badge { padding: 6px 14px; border-radius: 20px; color: white; font-weight: bold; font-size: 14px; }
+.genuine { background: #28a745; }
+.forgery { background: #dc3545; }
+.uncertain { background: #fd7e14; }
+.score { font-size: 22px; font-weight: bold; }
+.bar { background: #e9ecef; height: 10px; border-radius: 10px; margin-top: 10px; overflow: hidden; }
+.fill { height: 100%; border-radius: 10px; }
+.empty { text-align: center; color: #888; padding: 30px 0; }
+.back { display: block; text-align: center; margin-top: 20px; color: #667eea; font-weight: bold; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="box">
+<h1>📜 Verification History</h1>
+<p class="sub">Your previous signature results</p>
+
+{% if history %}
+  {% for row in history %}
+  <div class="card">
+    <div class="file">🖼️ {{ row[2] }}</div>
+    <div class="row">
+      {% if 'Genuine' in row[3] %}
+        <span class="badge genuine">✅ Genuine</span>
+      {% elif 'Uncertain' in row[3] %}
+        <span class="badge uncertain">⚠️ Uncertain</span>
+      {% else %}
+        <span class="badge forgery">❌ Forgery</span>
+      {% endif %}
+      <span class="score">{{ row[4] }}%</span>
+    </div>
+    <div class="bar">
+      {% if 'Genuine' in row[3] %}
+        <div class="fill" style="width: {{ row[4] }}%; background: #28a745;"></div>
+      {% elif 'Uncertain' in row[3] %}
+        <div class="fill" style="width: {{ row[4] }}%; background: #fd7e14;"></div>
+      {% else %}
+        <div class="fill" style="width: {{ row[4] }}%; background: #dc3545;"></div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty">No history yet. Verify a signature first ✍️</div>
+{% endif %}
+
+<a class="back" href="/dashboard">⬅ Back to Dashboard</a>
+</div>
+</body>
+</html>
