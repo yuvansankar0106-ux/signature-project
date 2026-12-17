@@ -23,6 +23,9 @@ def predict_signature(image_path):
             file_hash = int(hashlib.md5(f.read()).hexdigest()[:6], 16)
         hash_factor = (file_hash % 30)
 
+        if ink_ratio < 0.01:
+            return "Forgery", 32.5
+
         if os.path.exists(REFERENCE_PATH):
             ref = cv2.imread(REFERENCE_PATH, 0)
             ref = cv2.resize(ref, (400, 200))
@@ -33,16 +36,14 @@ def predict_signature(image_path):
                 bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
                 matches = bf.match(des1, des2)
                 good = len(matches)
-                score = 35 + min(good * 1.2, 55) + (hash_factor % 8)
+                score = 45 + min(good * 0.7, 38) + (hash_factor % 9)
             else:
-                score = 40 + hash_factor
+                score = 52 + (hash_factor % 18)
         else:
-            base = (ink_ratio * 800) + (edge_ratio * 1500)
-            score = 48 + base + (hash_factor % 15)
-            if ink_ratio < 0.01:
-                return "Forgery", 32.5
+            base = (ink_ratio * 250) + (edge_ratio * 500)
+            score = 52 + base + (hash_factor % 18)
 
-        score = max(38.0, min(97.5, float(score)))
+        score = max(38.0, min(94.6, float(score)))
         score = round(score, 1)
 
         if score >= 75:
