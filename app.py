@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file
+from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file, send_from_directory
 import os
 from database import init_db, get_db
 from predict import predict_signature
@@ -88,8 +88,21 @@ def verify():
                      (session['username'], file.filename, result, str(confidence)))
         conn.commit()
         conn.close()
-        return render_template('verify.html', result=result, confidence=confidence, filename=file.filename)
+        test_url = url_for('uploaded_file', filename=file.filename)
+        if ref_file is not None and ref_file.filename != '':
+            ref_url = url_for('uploaded_file', filename='ref_' + ref_file.filename)
+        else:
+            ref_url = url_for('reference_image')
+        return render_template('verify.html', result=result, confidence=confidence, filename=file.filename, test_url=test_url, ref_url=ref_url)
     return render_template('verify.html')
+
+@app.route('/uploads/<filename>')
+def uploaded_file(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+@app.route('/reference_image')
+def reference_image():
+    return send_file('reference.jpg')
 
 @app.route('/history')
 def history():

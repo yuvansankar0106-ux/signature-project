@@ -18,6 +18,10 @@ img, video { width: 100%; max-width: 400px; margin-top: 10px; border: 2px solid 
 #drawPad { width: 100%; max-width: 400px; height: 200px; background: white; border: 2px dashed #667eea; border-radius: 10px; margin-top: 10px; touch-action: none; cursor: crosshair; }
 .resultBox { background: #f8f9fa; margin-top: 20px; padding: 20px; border-radius: 15px; }
 a { color: #667eea; font-weight: bold; text-decoration: none; }
+.compareBox { display: flex; gap: 10px; margin-top: 15px; }
+.compareItem { flex: 1; }
+.compareItem img { width: 100%; height: 120px; object-fit: contain; background: white; border: 2px solid #667eea; }
+.compareItem p { font-weight: bold; margin: 5px 0; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -55,6 +59,18 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
   <h2>{{ result }}</h2>
   <h1 style="font-size:50px; margin:5px;">{{ confidence }}%</h1>
   <p>Confidence Score</p>
+
+  <div class="compareBox">
+    <div class="compareItem">
+      <p>📌 Original</p>
+      <img src="{{ ref_url }}">
+    </div>
+    <div class="compareItem">
+      <p>✍️ Checked</p>
+      <img src="{{ test_url }}">
+    </div>
+  </div>
+
   {% if confidence >= 70 %}
     <p style="color:green; font-weight:bold;">✅ Genuine - Signature Matched Successfully!</p>
   {% elif confidence >= 55 %}
@@ -112,7 +128,6 @@ document.getElementById('captureBtn').addEventListener('click', function(){
   }, 'image/jpeg');
 });
 
-// Drawing Pad
 let pad = document.getElementById('drawPad');
 let ctx = pad.getContext('2d');
 ctx.fillStyle = 'white';
