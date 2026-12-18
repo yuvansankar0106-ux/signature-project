@@ -122,24 +122,30 @@ def verify():
             return redirect(url_for('verify'))
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
         file.save(filepath)
-        ref_file = request.files.get('reference')
-        if ref_file is not None and ref_file.filename != '':
-            ref_filepath = os.path.join(app.config['UPLOAD_FOLDER'], 'ref_' + ref_file.filename)
-            ref_file.save(ref_filepath)
-        else:
-            ref_filepath = 'reference.jpg'
-        result, confidence = predict_signature(filepath, ref_filepath)
+        references = []
+        for field in ['reference', 'reference2', 'reference3']:
+            ref_file = request.files.get(field)
+            if ref_file is not None and ref_file.filename != '':
+                ref_name = 'ref_' + ref_file.filename
+                ref_path = os.path.join(app.config['UPLOAD_FOLDER'], ref_name)
+                ref_file.save(ref_path)
+                references.append((ref_path, url_for('uploaded_file', filename=ref_name)))
+        if not references:
+            references = [('reference.jpg', url_for('reference_image'))]
+        best_result, best_confidence, best_ref_url = "Forgery", 0, references[0][1]
+        for ref_path, ref_url in references:
+            result, confidence = predict_signature(filepath, ref_path)
+            print("Reference:", ref_path, "Score:", confidence)
+            if confidence > best_confidence:
+                best_result, best_confidence, best_ref_url = result, confidence, ref_url
+        result, confidence = best_result, best_confidence
         conn = get_db()
         conn.execute("INSERT INTO history (username, filename, result, confidence) VALUES (?, ?, ?, ?)",
                      (session['username'], file.filename, result, str(confidence)))
         conn.commit()
         conn.close()
         test_url = url_for('uploaded_file', filename=file.filename)
-        if ref_file is not None and ref_file.filename != '':
-            ref_url = url_for('uploaded_file', filename='ref_' + ref_file.filename)
-        else:
-            ref_url = url_for('reference_image')
-        return render_template('verify.html', result=result, confidence=confidence, filename=file.filename, test_url=test_url, ref_url=ref_url)
+        return render_template('verify.html', result=result, confidence=confidence, filename=file.filename, test_url=test_url, ref_url=best_ref_url, ref_count=len(references))
     return render_template('verify.html')
 
 @app.route('/uploads/<filename>')

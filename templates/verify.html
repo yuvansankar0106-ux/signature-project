@@ -33,15 +33,30 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
 .compareItem { flex: 1; }
 .compareItem img { width: 100%; height: 120px; object-fit: contain; background: white; border: 2px solid #667eea; }
 .compareItem p { font-weight: bold; margin: 5px 0; font-size: 14px; }
+.refBox { background: #f0f2ff; border: 2px dashed #667eea; border-radius: 15px; padding: 10px; margin-top: 12px; }
+.refBox h3 { margin-top: 5px; }
+.optional { color: #888; font-size: 13px; font-weight: normal; }
 </style>
 </head>
 <body>
 <div class="box">
 <h1>✍️ Verify Signature</h1>
 <form action="/verify" method="POST" enctype="multipart/form-data">
-  <h3>1. Original Signature</h3>
+  <h3>1. Original Signature 1</h3>
   <input type="file" name="reference" id="refInput" accept="image/*" required>
   <div><img id="refPreview" style="display:none;"></div>
+
+  <div class="refBox">
+    <h3>🖼️ Original Signature 2 <span class="optional">(Optional)</span></h3>
+    <input type="file" name="reference2" id="ref2Input" accept="image/*">
+    <div><img id="ref2Preview" style="display:none;"></div>
+  </div>
+
+  <div class="refBox">
+    <h3>🖼️ Original Signature 3 <span class="optional">(Optional)</span></h3>
+    <input type="file" name="reference3" id="ref3Input" accept="image/*">
+    <div><img id="ref3Preview" style="display:none;"></div>
+  </div>
 
   <h3>2. Check Signature</h3>
   <p>📁 Upload a photo, or 📷 Use Live Camera, or ✍️ Draw below</p>
@@ -71,13 +86,14 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
   <h2>{{ result }}</h2>
   <h1 style="font-size:50px; margin:5px;"><span id="scoreCount">0</span>%</h1>
   <p>Confidence Score</p>
+  <p style="font-weight:bold;">🏆 {{ ref_count }} reference oda compare panni best match</p>
   <div class="scoreBar">
     <div class="scoreFill" id="scoreFill" style="background:{% if confidence >= 70 %}#28a745{% elif confidence >= 55 %}#fd7e14{% else %}#dc3545{% endif %};"></div>
   </div>
 
   <div class="compareBox">
     <div class="compareItem">
-      <p>📌 Original</p>
+      <p>📌 Best Original</p>
       <img src="{{ ref_url }}">
     </div>
     <div class="compareItem">
@@ -99,14 +115,16 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
 {% endif %}
 </div>
 <script>
-document.getElementById('refInput').addEventListener('change', function(e){
-  let file = e.target.files[0];
-  if(file){ document.getElementById('refPreview').src = URL.createObjectURL(file); document.getElementById('refPreview').style.display = 'block'; }
-});
-document.getElementById('fileInput').addEventListener('change', function(e){
-  let file = e.target.files[0];
-  if(file){ document.getElementById('preview').src = URL.createObjectURL(file); document.getElementById('preview').style.display = 'block'; }
-});
+function showPreview(inputId, previewId){
+  document.getElementById(inputId).addEventListener('change', function(e){
+    let file = e.target.files[0];
+    if(file){ document.getElementById(previewId).src = URL.createObjectURL(file); document.getElementById(previewId).style.display = 'block'; }
+  });
+}
+showPreview('refInput', 'refPreview');
+showPreview('ref2Input', 'ref2Preview');
+showPreview('ref3Input', 'ref3Preview');
+showPreview('fileInput', 'preview');
 
 let stream = null;
 document.getElementById('startBtn').addEventListener('click', async function(){
