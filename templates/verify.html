@@ -3,6 +3,7 @@
 <head>
 <title>Verify Signature</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
 body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
 .box { background: white; padding: 25px; border-radius: 20px; max-width: 450px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
@@ -16,7 +17,17 @@ img, video { width: 100%; max-width: 320px; height: 180px; object-fit: contain; 
 .clearBtn { background: #6c757d !important; }
 .useBtn { background: #fd7e14 !important; font-weight: bold; }
 #drawPad { width: 100%; max-width: 400px; height: 200px; background: white; border: 2px dashed #667eea; border-radius: 10px; margin-top: 10px; touch-action: none; cursor: crosshair; }
-.resultBox { background: #f8f9fa; margin-top: 20px; padding: 20px; border-radius: 15px; }
+.resultBox { margin-top: 20px; padding: 20px; border-radius: 15px; }
+.resultBox.genuine { background: #d4edda; border: 3px solid #28a745; animation: popIn 0.7s ease; }
+.resultBox.uncertain { background: #fff3cd; border: 3px solid #fd7e14; animation: pulseBox 1s ease infinite alternate; }
+.resultBox.forgery { background: #f8d7da; border: 3px solid #dc3545; animation: shakeBox 0.6s ease 2; }
+@keyframes popIn { 0%{opacity:0; transform:scale(0.6)} 60%{transform:scale(1.06)} 100%{opacity:1; transform:scale(1)} }
+@keyframes shakeBox { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-12px)} 40%{transform:translateX(12px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }
+@keyframes pulseBox { from{transform:scale(1)} to{transform:scale(1.03)} }
+.resultIcon { font-size: 70px; animation: bounceIcon 0.8s ease infinite alternate; }
+@keyframes bounceIcon { from{transform:translateY(0) scale(1)} to{transform:translateY(-12px) scale(1.08)} }
+.scoreBar { background: #e9ecef; height: 18px; border-radius: 20px; overflow: hidden; margin: 12px 0; }
+.scoreFill { height: 100%; width: 0; border-radius: 20px; transition: width 1.4s ease; }
 a { color: #667eea; font-weight: bold; text-decoration: none; }
 .compareBox { display: flex; gap: 10px; margin-top: 15px; }
 .compareItem { flex: 1; }
@@ -55,10 +66,14 @@ a { color: #667eea; font-weight: bold; text-decoration: none; }
 </form>
 <br><a href="/dashboard">⬅ Back to Dashboard</a>
 {% if result %}
-<div class="resultBox">
+<div class="resultBox {% if confidence >= 70 %}genuine{% elif confidence >= 55 %}uncertain{% else %}forgery{% endif %}" id="resultBox">
+  <div class="resultIcon">{% if confidence >= 70 %}🎉{% elif confidence >= 55 %}⚠️{% else %}🚨{% endif %}</div>
   <h2>{{ result }}</h2>
-  <h1 style="font-size:50px; margin:5px;">{{ confidence }}%</h1>
+  <h1 style="font-size:50px; margin:5px;"><span id="scoreCount">0</span>%</h1>
   <p>Confidence Score</p>
+  <div class="scoreBar">
+    <div class="scoreFill" id="scoreFill" style="background:{% if confidence >= 70 %}#28a745{% elif confidence >= 55 %}#fd7e14{% else %}#dc3545{% endif %};"></div>
+  </div>
 
   <div class="compareBox">
     <div class="compareItem">
@@ -175,6 +190,29 @@ document.getElementById('useDrawBtn').addEventListener('click', function(){
     alert('Drawing saved! Now click Verify ✅');
   }, 'image/png');
 });
+
+{% if result %}
+let targetScore = {{ confidence }};
+let currentScore = 0;
+document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+setTimeout(function(){
+  document.getElementById('scoreFill').style.width = targetScore + '%';
+}, 200);
+let counter = setInterval(function(){
+  currentScore++;
+  if(currentScore >= targetScore){
+    currentScore = targetScore;
+    clearInterval(counter);
+  }
+  document.getElementById('scoreCount').innerText = currentScore;
+}, 20);
+
+if(targetScore >= 70){
+  confetti({ particleCount: 180, spread: 100, origin: { y: 0.6 } });
+  setTimeout(function(){ confetti({ particleCount: 120, angle: 60, spread: 70, origin: { x: 0 } }); }, 400);
+  setTimeout(function(){ confetti({ particleCount: 120, angle: 120, spread: 70, origin: { x: 1 } }); }, 700);
+}
+{% endif %}
 </script>
 </body>
 </html>
