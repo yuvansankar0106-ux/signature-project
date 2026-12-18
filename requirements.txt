@@ -7,3 +7,4 @@ gunicorn
 scikit-learn
 fpdf2
 qrcode
+psycopg2-binary

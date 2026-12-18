@@ -42,13 +42,18 @@ def login():
         password = request.form['password']
         conn = get_db()
         user = conn.execute("SELECT * FROM users WHERE username=? AND password=?", (username, password)).fetchone()
-        conn.close()
         if user:
+            ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+            now = datetime.datetime.now(ist).strftime('%d-%m-%Y %I:%M %p')
+            conn.execute("UPDATE users SET last_login=? WHERE username=?", (now, username))
+            conn.commit()
+            conn.close()
             session['username'] = username
             if username == 'admin':
                 return redirect(url_for('admin'))
             return redirect(url_for('dashboard'))
         else:
+            conn.close()
             return redirect(url_for('login'))
     return render_template('login.html')
 

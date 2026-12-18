@@ -20,15 +20,16 @@ h1 { text-align: center; margin: 0; font-size: 34px; }
 h2.title { margin: 25px 0 12px 0; }
 .tableBox { overflow-x: auto; border-radius: 15px; border: 1px solid #e5e5e5; }
 table { width: 100%; border-collapse: collapse; min-width: 550px; }
-th { background: linear-gradient(135deg,#667eea,#764ba2); color: white; padding: 14px; text-align: left; }
+th { background: linear-gradient(135deg,#667eea,#764ba2); color: white; padding: 14px; text-align: left; white-space: nowrap; }
 td { padding: 13px 14px; border-bottom: 1px solid #eee; word-break: break-all; }
 tr:nth-child(even) td { background: #f8f9fa; }
-.usersTable { min-width: 100%; }
+.usersTable { min-width: 650px; }
 .badge { padding: 6px 12px; border-radius: 20px; color: white; font-weight: bold; font-size: 13px; white-space: nowrap; }
 .genuine { background: #28a745; }
 .forgery { background: #dc3545; }
 .uncertain { background: #fd7e14; }
 .score { font-weight: bold; font-size: 17px; }
+.loginTime { font-weight: bold; color: #667eea; white-space: nowrap; }
 .buttons { display: flex; gap: 12px; margin-top: 25px; }
 .buttons a { flex: 1; text-align: center; padding: 15px; border-radius: 12px; color: white; font-weight: bold; text-decoration: none; }
 .dashboardBtn { background: linear-gradient(135deg,#667eea,#764ba2); }
@@ -57,9 +58,14 @@ tr:nth-child(even) td { background: #f8f9fa; }
   <h2 class="title">👥 Registered Users</h2>
   <div class="tableBox">
     <table class="usersTable">
-      <tr><th>#</th><th>Username</th><th>Password</th></tr>
+      <tr><th>#</th><th>Username</th><th>Password</th><th>🕒 Last Login</th></tr>
       {% for u in users %}
-      <tr><td>{{ loop.index }}</td><td><b>👤 {{ u[1] }}</b></td><td>🔒 {{ u[2] }}</td></tr>
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><b>👤 {{ u[1] }}</b></td>
+        <td>🔒 {{ u[2] }}</td>
+        <td class="loginTime">{{ u[3] if u[3] else 'Not logged in yet' }}</td>
+      </tr>
       {% endfor %}
     </table>
   </div>
