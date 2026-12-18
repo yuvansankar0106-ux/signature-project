@@ -92,6 +92,24 @@ def profile():
     conn.close()
     return render_template('profile.html', username=session['username'], total=total, genuine=genuine, forgery=forgery, message=message)
 
+@app.route('/feedback', methods=['GET', 'POST'])
+def feedback():
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    message = None
+    if request.method == 'POST':
+        rating = request.form['rating']
+        feedback_message = request.form['message']
+        ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+        now = datetime.datetime.now(ist).strftime('%d-%m-%Y %I:%M %p')
+        conn = get_db()
+        conn.execute("CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, rating INTEGER, message TEXT, date TEXT)")
+        conn.execute("INSERT INTO feedback (username, rating, message, date) VALUES (?, ?, ?, ?)", (session['username'], rating, feedback_message, now))
+        conn.commit()
+        conn.close()
+        message = "✅ Thank you! Your feedback submitted successfully!"
+    return render_template('feedback.html', username=session['username'], message=message)
+
 @app.route('/verify', methods=['GET', 'POST'])
 def verify():
     if 'username' not in session:
@@ -169,8 +187,10 @@ def admin():
     users = conn.execute("SELECT * FROM users").fetchall()
     total = conn.execute("SELECT COUNT(*) FROM history").fetchone()[0]
     history_all = conn.execute("SELECT * FROM history ORDER BY id DESC").fetchall()
+    conn.execute("CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, rating INTEGER, message TEXT, date TEXT)")
+    feedbacks = conn.execute("SELECT * FROM feedback ORDER BY id DESC").fetchall()
     conn.close()
-    return render_template('admin.html', users=users, total=total, history_all=history_all)
+    return render_template('admin.html', users=users, total=total, history_all=history_all, feedbacks=feedbacks)
 
 @app.route('/download_report')
 def download_report():

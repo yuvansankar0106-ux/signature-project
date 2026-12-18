@@ -30,6 +30,7 @@ tr:nth-child(even) td { background: #f8f9fa; }
 .uncertain { background: #fd7e14; }
 .score { font-weight: bold; font-size: 17px; }
 .loginTime { font-weight: bold; color: #667eea; white-space: nowrap; }
+.stars { color: #ff9800; font-size: 18px; white-space: nowrap; }
 .buttons { display: flex; gap: 12px; margin-top: 25px; }
 .buttons a { flex: 1; text-align: center; padding: 15px; border-radius: 12px; color: white; font-weight: bold; text-decoration: none; }
 .dashboardBtn { background: linear-gradient(135deg,#667eea,#764ba2); }
@@ -85,6 +86,23 @@ tr:nth-child(even) td { background: #f8f9fa; }
         </td>
         <td class="score">{{ h[4] }}%</td>
       </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <h2 class="title">💬 User Feedbacks ({{ feedbacks|length }})</h2>
+  <div class="tableBox">
+    <table>
+      <tr><th>User</th><th>Rating</th><th>Feedback</th><th>Date</th></tr>
+      {% for f in feedbacks %}
+      <tr>
+        <td><b>👤 {{ f[1] }}</b></td>
+        <td class="stars">{{ '★' * f[2] }}{{ '☆' * (5 - f[2]) }}</td>
+        <td>{{ f[3] }}</td>
+        <td class="loginTime">{{ f[4] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="text-align:center; color:#888;">No feedback yet</td></tr>
       {% endfor %}
     </table>
   </div>
