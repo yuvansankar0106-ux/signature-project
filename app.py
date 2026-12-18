@@ -251,6 +251,19 @@ def reset_admin():
     conn.close()
     return redirect(url_for('login'))
 
+@app.route('/delete_user/<username>', methods=['POST'])
+def delete_user(username):
+    if 'username' not in session or session['username'] != 'admin':
+        return redirect(url_for('login'))
+    if username != 'admin':
+        conn = get_db()
+        conn.execute("DELETE FROM history WHERE username=?", (username,))
+        conn.execute("DELETE FROM feedback WHERE username=?", (username,))
+        conn.execute("DELETE FROM users WHERE username=?", (username,))
+        conn.commit()
+        conn.close()
+    return redirect(url_for('admin'))
+
 @app.route('/logout')
 def logout():
     session.pop('username', None)

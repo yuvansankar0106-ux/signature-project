@@ -23,7 +23,7 @@ table { width: 100%; border-collapse: collapse; min-width: 550px; }
 th { background: linear-gradient(135deg,#667eea,#764ba2); color: white; padding: 14px; text-align: left; white-space: nowrap; }
 td { padding: 13px 14px; border-bottom: 1px solid #eee; word-break: break-all; }
 tr:nth-child(even) td { background: #f8f9fa; }
-.usersTable { min-width: 650px; }
+.usersTable { min-width: 750px; }
 .badge { padding: 6px 12px; border-radius: 20px; color: white; font-weight: bold; font-size: 13px; white-space: nowrap; }
 .genuine { background: #28a745; }
 .forgery { background: #dc3545; }
@@ -31,6 +31,8 @@ tr:nth-child(even) td { background: #f8f9fa; }
 .score { font-weight: bold; font-size: 17px; }
 .loginTime { font-weight: bold; color: #667eea; white-space: nowrap; }
 .stars { color: #ff9800; font-size: 18px; white-space: nowrap; }
+.deleteBtn { background: #dc3545; color: white; border: none; padding: 9px 15px; border-radius: 9px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+.deleteBtn:hover { background: #b02a37; }
 .buttons { display: flex; gap: 12px; margin-top: 25px; }
 .buttons a { flex: 1; text-align: center; padding: 15px; border-radius: 12px; color: white; font-weight: bold; text-decoration: none; }
 .dashboardBtn { background: linear-gradient(135deg,#667eea,#764ba2); }
@@ -59,13 +61,22 @@ tr:nth-child(even) td { background: #f8f9fa; }
   <h2 class="title">👥 Registered Users</h2>
   <div class="tableBox">
     <table class="usersTable">
-      <tr><th>#</th><th>Username</th><th>Password</th><th>🕒 Last Login</th></tr>
+      <tr><th>#</th><th>Username</th><th>Password</th><th>🕒 Last Login</th><th>Action</th></tr>
       {% for u in users %}
       <tr>
         <td>{{ loop.index }}</td>
         <td><b>👤 {{ u[1] }}</b></td>
         <td>🔒 {{ u[2] }}</td>
         <td class="loginTime">{{ u[3] if u[3] else 'Not logged in yet' }}</td>
+        <td>
+          {% if u[1] != 'admin' %}
+          <form method="POST" action="/delete_user/{{ u[1] }}" onsubmit="return confirm('Delete user {{ u[1] }}?')">
+            <button type="submit" class="deleteBtn">🗑️ Delete</button>
+          </form>
+          {% else %}
+          <b>👑 Admin</b>
+          {% endif %}
+        </td>
       </tr>
       {% endfor %}
     </table>
