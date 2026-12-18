@@ -1,28 +1,88 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Register</title>
+<title>Register - Signature Verify</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; display: flex; justify-content: center; align-items: center; margin: 0; }
-.box { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 350px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-h1 { margin: 0 0 5px 0; }
-p { color: #666; }
-input { width: 100%; padding: 13px; margin: 8px 0; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; box-sizing: border-box; }
-button { width: 100%; padding: 13px; background: #667eea; color: white; border: none; border-radius: 10px; font-size: 17px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-a { color: #667eea; font-weight: bold; text-decoration: none; }
+* { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+body {
+  margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 20px; overflow: hidden;
+  background: linear-gradient(135deg, #0f2027, #203a43, #667eea, #764ba2, #f093fb);
+  background-size: 300% 300%; animation: bgMove 12s ease infinite;
+}
+@keyframes bgMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+.circle { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.12); animation: float 7s ease-in-out infinite; }
+.c1 { width: 220px; height: 220px; top: -70px; left: -70px; }
+.c2 { width: 160px; height: 160px; bottom: 40px; right: -50px; animation-delay: 2s; }
+.c3 { width: 90px; height: 90px; top: 22%; right: 12%; animation-delay: 4s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-25px)} }
+.box {
+  position: relative; z-index: 2; width: 100%; max-width: 400px; text-align: center;
+  background: rgba(255,255,255,0.14); backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.35); border-radius: 28px;
+  padding: 38px 30px; box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+  animation: pop 0.7s ease;
+}
+@keyframes pop { from{opacity:0; transform:translateY(35px) scale(0.96)} to{opacity:1; transform:none} }
+.logo {
+  width: 82px; height: 82px; margin: auto; display: flex; align-items: center; justify-content: center;
+  font-size: 40px; border-radius: 24px; background: linear-gradient(135deg,#667eea,#764ba2);
+  box-shadow: 0 15px 35px rgba(102,126,234,0.55);
+}
+h1 { color: white; margin: 18px 0 6px 0; font-size: 30px; }
+.sub { color: rgba(255,255,255,0.82); margin: 0 0 28px 0; font-size: 14px; }
+.field { position: relative; margin-bottom: 16px; }
+.field span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+input {
+  width: 100%; padding: 16px 16px 16px 48px; border: 2px solid transparent; outline: none;
+  border-radius: 15px; font-size: 16px; background: rgba(255,255,255,0.94); transition: 0.25s;
+}
+input:focus { border-color: #a78bfa; box-shadow: 0 0 0 5px rgba(167,139,250,0.25); transform: scale(1.02); }
+button {
+  width: 100%; padding: 16px; margin-top: 6px; border: none; cursor: pointer;
+  border-radius: 15px; color: white; font-size: 17px; font-weight: bold; letter-spacing: 0.4px;
+  background: linear-gradient(135deg,#667eea,#764ba2); box-shadow: 0 14px 30px rgba(102,126,234,0.5);
+  transition: 0.25s;
+}
+button:hover { transform: translateY(-3px); box-shadow: 0 20px 38px rgba(102,126,234,0.65); }
+button:active { transform: scale(0.98); }
+.link { color: rgba(255,255,255,0.88); margin: 22px 0 0 0; font-size: 14px; }
+.link a { color: white; font-weight: bold; text-decoration: none; border-bottom: 2px solid #f093fb; }
+.features { display: flex; justify-content: space-between; margin-top: 26px; color: white; font-size: 11px; }
+.features div { flex: 1; }
+.features b { display: block; font-size: 20px; margin-bottom: 4px; }
 </style>
 </head>
 <body>
+<div class="circle c1"></div>
+<div class="circle c2"></div>
+<div class="circle c3"></div>
+
 <div class="box">
-<h1>✍️ Signature Verify</h1>
-<p>Create Your Account</p>
-<form method="POST">
-<input type="text" name="username" placeholder="Username" required>
-<input type="password" name="password" placeholder="Password" required>
-<button type="submit">Register</button>
-</form>
-<br>
-Already Have Account? <a href="/login">Login Here</a>
+  <div class="logo">✍️</div>
+  <h1>Signature Verify</h1>
+  <p class="sub">Create your account and start verifying</p>
+
+  <form method="POST">
+    <div class="field">
+      <span>👤</span>
+      <input type="text" name="username" placeholder="Username" required>
+    </div>
+    <div class="field">
+      <span>🔒</span>
+      <input type="password" name="password" placeholder="Password" required>
+    </div>
+    <button type="submit">🚀 Create Account</button>
+  </form>
+
+  <p class="link">Already have an account? <a href="/login">Login Here</a></p>
+
+  <div class="features">
+    <div><b>🛡️</b>Secure</div>
+    <div><b>⚡</b>Fast</div>
+    <div><b>🤖</b>AI Powered</div>
+  </div>
 </div>
 </body>
 </html>
