@@ -21,7 +21,7 @@ body {
 h1 { margin: 5px 0; font-size: 32px; background: linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip: text; color: transparent; }
 .sub { color: #666; margin-bottom: 25px; }
 .inputBox { position: relative; margin-bottom: 15px; }
-.inputBox span { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+.inputBox .icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; }
 input {
   width: 100%; padding: 15px 45px 15px 45px; border: 2px solid #e0e0e0; border-radius: 12px;
   font-size: 16px; outline: none; transition: 0.3s;
@@ -50,15 +50,15 @@ button:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(102,126
     <div class="error">{{ error }}</div>
   {% endif %}
 
-  <form method="POST">
+  <form method="POST" autocomplete="off">
     <div class="inputBox">
-      <span>👤</span>
-      <input type="text" name="username" placeholder="Username" required>
+      <span class="icon">👤</span>
+      <input type="text" name="username" placeholder="Username" autocomplete="off" required>
     </div>
 
     <div class="inputBox">
-      <span>🔒</span>
-      <input type="password" name="password" id="password" placeholder="Password" required>
+      <span class="icon">🔒</span>
+      <input type="password" name="password" id="password" placeholder="Password" autocomplete="new-password" required>
       <span class="eye" onclick="togglePass()">👁️</span>
     </div>
 
