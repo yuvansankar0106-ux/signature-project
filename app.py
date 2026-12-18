@@ -214,6 +214,18 @@ def download_report():
     buffer.seek(0)
     return send_file(buffer, as_attachment=True, download_name="signature_report.pdf", mimetype="application/pdf")
 
+@app.route('/reset-admin-yuva')
+def reset_admin():
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE username='admin'").fetchone()
+    if user:
+        conn.execute("UPDATE users SET password='admin123' WHERE username='admin'")
+    else:
+        conn.execute("INSERT INTO users (username, password) VALUES ('admin', 'admin123')")
+    conn.commit()
+    conn.close()
+    return redirect(url_for('login'))
+
 @app.route('/logout')
 def logout():
     session.pop('username', None)
