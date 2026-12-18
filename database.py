@@ -61,5 +61,11 @@ def init_db():
          filename TEXT,
          result TEXT,
          confidence TEXT)''')
+    conn.execute('''CREATE TABLE IF NOT EXISTS feedback
+        (id SERIAL PRIMARY KEY,
+         username TEXT,
+         rating INTEGER,
+         message TEXT,
+         date TEXT)''')
     conn.commit()
     conn.close()

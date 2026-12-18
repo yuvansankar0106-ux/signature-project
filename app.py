@@ -103,7 +103,7 @@ def feedback():
         ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
         now = datetime.datetime.now(ist).strftime('%d-%m-%Y %I:%M %p')
         conn = get_db()
-        conn.execute("CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, rating INTEGER, message TEXT, date TEXT)")
+        conn.execute("CREATE TABLE IF NOT EXISTS feedback (id SERIAL PRIMARY KEY, username TEXT, rating INTEGER, message TEXT, date TEXT)")
         conn.execute("INSERT INTO feedback (username, rating, message, date) VALUES (?, ?, ?, ?)", (session['username'], rating, feedback_message, now))
         conn.commit()
         conn.close()
@@ -187,7 +187,7 @@ def admin():
     users = conn.execute("SELECT * FROM users").fetchall()
     total = conn.execute("SELECT COUNT(*) FROM history").fetchone()[0]
     history_all = conn.execute("SELECT * FROM history ORDER BY id DESC").fetchall()
-    conn.execute("CREATE TABLE IF NOT EXISTS feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, rating INTEGER, message TEXT, date TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS feedback (id SERIAL PRIMARY KEY, username TEXT, rating INTEGER, message TEXT, date TEXT)")
     feedbacks = conn.execute("SELECT * FROM feedback ORDER BY id DESC").fetchall()
     conn.close()
     return render_template('admin.html', users=users, total=total, history_all=history_all, feedbacks=feedbacks)
