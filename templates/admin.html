@@ -1,20 +1,92 @@
-<h1>Admin Panel 👑</h1>
-<h3>Total Verifications: {{ total }}</h3>
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { margin: 0; padding: 15px; min-height: 100vh; background: linear-gradient(135deg, #0f2027, #203a43, #667eea, #764ba2); }
+.box { background: rgba(255,255,255,0.97); max-width: 900px; margin: auto; padding: 25px; border-radius: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+h1 { text-align: center; margin: 0; font-size: 34px; }
+.sub { text-align: center; color: #666; margin-bottom: 20px; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 25px; }
+.stat { padding: 20px 10px; border-radius: 18px; color: white; text-align: center; }
+.stat h2 { margin: 0; font-size: 34px; }
+.stat p { margin: 5px 0 0 0; font-weight: bold; }
+.blue { background: linear-gradient(135deg,#667eea,#764ba2); }
+.green { background: linear-gradient(135deg,#11998e,#38ef7d); }
+.red { background: linear-gradient(135deg,#eb3349,#f45c43); }
+.orange { background: linear-gradient(135deg,#f7971e,#ffd200); }
+h2.title { margin: 25px 0 12px 0; }
+.tableBox { overflow-x: auto; border-radius: 15px; border: 1px solid #e5e5e5; }
+table { width: 100%; border-collapse: collapse; min-width: 550px; }
+th { background: linear-gradient(135deg,#667eea,#764ba2); color: white; padding: 14px; text-align: left; }
+td { padding: 13px 14px; border-bottom: 1px solid #eee; word-break: break-all; }
+tr:nth-child(even) td { background: #f8f9fa; }
+.usersTable { min-width: 100%; }
+.badge { padding: 6px 12px; border-radius: 20px; color: white; font-weight: bold; font-size: 13px; white-space: nowrap; }
+.genuine { background: #28a745; }
+.forgery { background: #dc3545; }
+.uncertain { background: #fd7e14; }
+.score { font-weight: bold; font-size: 17px; }
+.buttons { display: flex; gap: 12px; margin-top: 25px; }
+.buttons a { flex: 1; text-align: center; padding: 15px; border-radius: 12px; color: white; font-weight: bold; text-decoration: none; }
+.dashboardBtn { background: linear-gradient(135deg,#667eea,#764ba2); }
+.logoutBtn { background: #dc3545; }
+@media (min-width: 700px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>👑 Admin Panel</h1>
+  <p class="sub">Signature Verification System</p>
 
-<h2>Registered Users</h2>
-<table border="1">
-<tr><th>Username</th></tr>
-{% for u in users %}
-<tr><td>{{ u[1] }}</td></tr>
-{% endfor %}
-</table>
+  {% set ns = namespace(genuine=0, forgery=0) %}
+  {% for h in history_all %}
+    {% if 'Genuine' in h[3] %}{% set ns.genuine = ns.genuine + 1 %}
+    {% elif 'Forgery' in h[3] %}{% set ns.forgery = ns.forgery + 1 %}{% endif %}
+  {% endfor %}
 
-<h2>All Verifications</h2>
-<table border="1">
-<tr><th>User</th><th>File</th><th>Result</th><th>Confidence</th></tr>
-{% for h in history_all %}
-<tr><td>{{ h[1] }}</td><td>{{ h[2] }}</td><td>{{ h[3] }}</td><td>{{ h[4] }}%</td></tr>
-{% endfor %}
-</table>
-<br>
-<a href="/logout">Logout</a>
+  <div class="stats">
+    <div class="stat blue"><h2>{{ total }}</h2><p>📊 Total</p></div>
+    <div class="stat orange"><h2>{{ users|length }}</h2><p>👥 Users</p></div>
+    <div class="stat green"><h2>{{ ns.genuine }}</h2><p>✅ Genuine</p></div>
+    <div class="stat red"><h2>{{ ns.forgery }}</h2><p>❌ Forgery</p></div>
+  </div>
+
+  <h2 class="title">👥 Registered Users</h2>
+  <div class="tableBox">
+    <table class="usersTable">
+      <tr><th>#</th><th>Username</th><th>Password</th></tr>
+      {% for u in users %}
+      <tr><td>{{ loop.index }}</td><td><b>👤 {{ u[1] }}</b></td><td>🔒 {{ u[2] }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <h2 class="title">📜 All Verifications</h2>
+  <div class="tableBox">
+    <table>
+      <tr><th>User</th><th>File</th><th>Result</th><th>Confidence</th></tr>
+      {% for h in history_all %}
+      <tr>
+        <td><b>{{ h[1] }}</b></td>
+        <td>🖼️ {{ h[2] }}</td>
+        <td>
+          {% if 'Genuine' in h[3] %}<span class="badge genuine">✅ Genuine</span>
+          {% elif 'Uncertain' in h[3] %}<span class="badge uncertain">⚠️ Uncertain</span>
+          {% else %}<span class="badge forgery">❌ Forgery</span>{% endif %}
+        </td>
+        <td class="score">{{ h[4] }}%</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="buttons">
+    <a href="/dashboard" class="dashboardBtn">🏠 Dashboard</a>
+    <a href="/logout" class="logoutBtn">🚪 Logout</a>
+  </div>
+</div>
+</body>
+</html>
