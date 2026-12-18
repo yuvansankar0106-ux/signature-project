@@ -6,48 +6,69 @@
 <style>
 * { box-sizing: border-box; font-family: Arial, sans-serif; }
 body {
-  margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 15px;
+  margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center;
+  padding: 15px; overflow: hidden; position: relative;
   background: linear-gradient(135deg, #0f2027, #203a43, #2c5364, #667eea, #764ba2);
   background-size: 300% 300%; animation: bgMove 10s ease infinite;
 }
 @keyframes bgMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+.circle { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.12); animation: float 7s ease-in-out infinite; }
+.c1 { width: 180px; height: 180px; top: -50px; left: -50px; }
+.c2 { width: 120px; height: 120px; bottom: 40px; right: -30px; animation-delay: 1.5s; }
+.c3 { width: 70px; height: 70px; top: 25%; right: 12%; animation-delay: 3s; }
+.c4 { width: 50px; height: 50px; bottom: 20%; left: 10%; animation-delay: 2s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-25px)} }
 .box {
-  background: rgba(255,255,255,0.95); width: 100%; max-width: 420px; padding: 40px 35px;
-  border-radius: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); text-align: center;
+  position: relative; z-index: 2; width: 100%; max-width: 420px; padding: 40px 35px;
+  background: rgba(255,255,255,0.14); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.35); border-radius: 25px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4); text-align: center; color: white;
   animation: pop 0.6s ease;
 }
-@keyframes pop { from{transform:scale(0.9); opacity:0} to{transform:scale(1); opacity:1} }
-.logo { font-size: 55px; }
-h1 { margin: 5px 0; font-size: 32px; background: linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip: text; color: transparent; }
-.sub { color: #666; margin-bottom: 25px; }
+@keyframes pop { from{transform:scale(0.9) translateY(20px); opacity:0} to{transform:scale(1) translateY(0); opacity:1} }
+.logo {
+  width: 85px; height: 85px; margin: 0 auto; font-size: 42px; line-height: 85px;
+  background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 50%; animation: float 4s ease-in-out infinite;
+}
+h1 { margin: 12px 0 5px; font-size: 32px; color: white; }
+.sub { color: rgba(255,255,255,0.85); margin-bottom: 25px; }
 .inputBox { position: relative; margin-bottom: 15px; }
 .inputBox .icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; }
 input {
-  width: 100%; padding: 15px 45px 15px 45px; border: 2px solid #e0e0e0; border-radius: 12px;
+  width: 100%; padding: 15px 45px; border: 1px solid rgba(255,255,255,0.4); border-radius: 12px;
   font-size: 16px; outline: none; transition: 0.3s;
+  background: rgba(255,255,255,0.92); color: #222;
 }
-input:focus { border-color: #667eea; box-shadow: 0 0 0 4px rgba(102,126,234,0.2); }
+input:focus { border-color: white; box-shadow: 0 0 0 4px rgba(255,255,255,0.35); transform: scale(1.02); }
 .eye { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; }
 button {
   width: 100%; padding: 15px; border: none; border-radius: 12px; cursor: pointer;
-  background: linear-gradient(135deg,#667eea,#764ba2); color: white; font-size: 18px; font-weight: bold;
-  transition: 0.3s; margin-top: 5px;
+  background: linear-gradient(135deg,#00c9ff,#667eea,#764ba2); background-size: 200% 200%;
+  color: white; font-size: 18px; font-weight: bold; transition: 0.3s; margin-top: 5px;
 }
-button:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(102,126,234,0.5); }
-.error { background: #ffe0e0; color: #dc3545; padding: 12px; border-radius: 10px; margin-bottom: 15px; font-weight: bold; }
-.link { margin-top: 20px; color: #555; }
-.link a { color: #667eea; font-weight: bold; text-decoration: none; }
-.features { display: flex; justify-content: space-between; margin-top: 25px; font-size: 12px; color: #777; font-weight: bold; }
+button:hover { transform: translateY(-2px); background-position: 100% 50%; box-shadow: 0 10px 25px rgba(0,0,0,0.35); }
+button:active { transform: scale(0.98); }
+.error { background: rgba(220,53,69,0.9); color: white; padding: 12px; border-radius: 10px; margin-bottom: 15px; font-weight: bold; animation: shake 0.4s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.link { margin-top: 20px; color: rgba(255,255,255,0.9); }
+.link a { color: white; font-weight: bold; }
+.features { display: flex; justify-content: space-between; margin-top: 25px; font-size: 12px; color: rgba(255,255,255,0.9); font-weight: bold; }
 </style>
 </head>
 <body>
+<div class="circle c1"></div>
+<div class="circle c2"></div>
+<div class="circle c3"></div>
+<div class="circle c4"></div>
+
 <div class="box">
   <div class="logo">✍️</div>
   <h1>Signature Verify</h1>
-  <p class="sub">Welcome Back! Login to Continue</p>
+  <p class="sub">Welcome Back! Login to Continue 👋</p>
 
   {% if error %}
-    <div class="error">{{ error }}</div>
+    <div class="error">⚠️ {{ error }}</div>
   {% endif %}
 
   <form method="POST" autocomplete="off">
