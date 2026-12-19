@@ -1,3 +1,4 @@
+Idhuvum ready da macha 🔥 Copy panni `database.py` la paste pannidu:
 import os
 import psycopg2
 import psycopg2.extras
@@ -33,7 +34,7 @@ class Cursor:
 
 class Conn:
     def __init__(self):
-        self.conn = psycopg2.connect(os.environ['DATABASE_URL'])
+        self.conn = psycopg2.connect(os.environ['DATABASE_URL'], connect_timeout=5)
         self.cur = self.conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
     def execute(self, query, params=()):
         return Cursor(self.cur).execute(query, params)
@@ -48,24 +49,29 @@ def get_db():
     return Conn()
 
 def init_db():
-    conn = get_db()
-    conn.execute('''CREATE TABLE IF NOT EXISTS users
-        (id SERIAL PRIMARY KEY,
-         username TEXT UNIQUE NOT NULL,
-         password TEXT NOT NULL,
-         last_login TEXT)''')
-    conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TEXT")
-    conn.execute('''CREATE TABLE IF NOT EXISTS history
-        (id SERIAL PRIMARY KEY,
-         username TEXT,
-         filename TEXT,
-         result TEXT,
-         confidence TEXT)''')
-    conn.execute('''CREATE TABLE IF NOT EXISTS feedback
-        (id SERIAL PRIMARY KEY,
-         username TEXT,
-         rating INTEGER,
-         message TEXT,
-         date TEXT)''')
-    conn.commit()
-    conn.close()
+    try:
+        conn = get_db()
+        conn.execute('''CREATE TABLE IF NOT EXISTS users
+            (id SERIAL PRIMARY KEY,
+             username TEXT UNIQUE NOT NULL,
+             password TEXT NOT NULL,
+             last_login TEXT)''')
+        conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login TEXT")
+        conn.execute('''CREATE TABLE IF NOT EXISTS history
+            (id SERIAL PRIMARY KEY,
+             username TEXT,
+             filename TEXT,
+             result TEXT,
+             confidence TEXT)''')
+        conn.execute('''CREATE TABLE IF NOT EXISTS feedback
+            (id SERIAL PRIMARY KEY,
+             username TEXT,
+             rating INTEGER,
+             message TEXT,
+             date TEXT)''')
+        conn.commit()
+        conn.close()
+        print("Database ready")
+    except Exception as e:
+        print("Database error:", e)
+Rendum commit pannitu Render logs paaru da, indha vaati *Live* varanum 😎

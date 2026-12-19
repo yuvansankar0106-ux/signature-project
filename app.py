@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file, send_from_directory
 import os
+import threading
 from database import init_db, get_db
 from predict import predict_signature
 from fpdf import FPDF
@@ -11,7 +12,7 @@ app = Flask(__name__)
 app.secret_key = "12345"
 app.config['UPLOAD_FOLDER'] = 'uploads'
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-init_db()
+threading.Thread(target=init_db, daemon=True).start()
 
 @app.route('/')
 def home():
