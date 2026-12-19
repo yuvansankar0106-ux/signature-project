@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #164e63, #0891b2, #22d3ee, #0e7490); background-size: 300% 300%; animation: bgMove 10s ease infinite; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+body { font-family: Arial; background: linear-gradient(135deg, #164e63, #0891b2, #22d3ee, #0e7490); background-size: 300% 300%; animation: bgMove 10s ease infinite; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; overflow-x: hidden; position: relative; }
 @keyframes bgMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-.box { background: linear-gradient(180deg, #cffafe, #ecfeff 45%, #ffffff); padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); border: 2px solid #67e8f9; }
+.circle { position: fixed; border-radius: 50%; background: rgba(255,255,255,0.14); animation: float 7s ease-in-out infinite; z-index: 0; pointer-events: none; }
+.c1 { width: 180px; height: 180px; top: -50px; left: -50px; }
+.c2 { width: 120px; height: 120px; bottom: 40px; right: -30px; animation-delay: 1.5s; }
+.c3 { width: 70px; height: 70px; top: 25%; right: 12%; animation-delay: 3s; }
+.c4 { width: 50px; height: 50px; bottom: 20%; left: 10%; animation-delay: 2s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-25px)} }
+.box { position: relative; z-index: 2; background: linear-gradient(180deg, #cffafe, #ecfeff 45%, #ffffff); padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); border: 2px solid #67e8f9; }
 h1 { margin: 0; color: #102a33; }
 p { color: #5b737c; }
 .cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
@@ -29,6 +35,11 @@ th { background: #e0f7fa; color: #164e63; }
 </style>
 </head>
 <body>
+<div class="circle c1"></div>
+<div class="circle c2"></div>
+<div class="circle c3"></div>
+<div class="circle c4"></div>
+
 <div class="box">
 <h1>Welcome, {{ username }}!</h1>
 <p>Signature Verification Dashboard</p>
