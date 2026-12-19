@@ -271,6 +271,16 @@ def delete_user(username):
         conn.close()
     return redirect(url_for('admin'))
 
+@app.route('/delete_feedback/<int:feedback_id>', methods=['POST'])
+def delete_feedback(feedback_id):
+    if 'username' not in session or session['username'] != 'admin':
+        return redirect(url_for('login'))
+    conn = get_db()
+    conn.execute("DELETE FROM feedback WHERE id=?", (feedback_id,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for('admin'))
+
 @app.route('/logout')
 def logout():
     session.pop('username', None)
