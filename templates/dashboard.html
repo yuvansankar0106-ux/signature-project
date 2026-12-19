@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+body { font-family: Arial; background: linear-gradient(135deg, #164e63, #0891b2, #22d3ee, #0e7490); background-size: 300% 300%; animation: bgMove 10s ease infinite; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+@keyframes bgMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
 .box { background: linear-gradient(180deg, #cffafe, #ecfeff 45%, #ffffff); padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); border: 2px solid #67e8f9; }
 h1 { margin: 0; color: #102a33; }
 p { color: #5b737c; }
