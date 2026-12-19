@@ -1,4 +1,3 @@
-Idhuvum ready da macha 🔥 Copy panni `database.py` la paste pannidu:
 import os
 import psycopg2
 import psycopg2.extras
@@ -74,4 +73,3 @@ def init_db():
         print("Database ready")
     except Exception as e:
         print("Database error:", e)
-Rendum commit pannitu Render logs paaru da, indha vaati *Live* varanum 😎
