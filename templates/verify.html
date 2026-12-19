@@ -5,120 +5,176 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
-.box { background: white; padding: 25px; border-radius: 20px; max-width: 450px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-h1 { margin: 0 0 10px 0; }
-h3 { margin: 20px 0 5px 0; }
-button { padding: 12px 20px; font-size: 16px; margin: 8px; background: #007bff; color: white; border: none; border-radius: 10px; cursor: pointer; }
-input[type=file] { margin: 10px; max-width: 100%; }
-img, video { width: 100%; max-width: 320px; height: 180px; object-fit: contain; background: white; margin: 10px auto 0 auto; border: 2px solid #667eea; border-radius: 12px; }
-.verifyBtn { background: #28a745 !important; font-weight: bold; width: 90%; }
-.captureBtn { background: #dc3545 !important; font-weight: bold; }
-.clearBtn { background: #6c757d !important; }
-.useBtn { background: #fd7e14 !important; font-weight: bold; }
-#drawPad { width: 100%; max-width: 400px; height: 200px; background: white; border: 2px dashed #667eea; border-radius: 10px; margin-top: 10px; touch-action: none; cursor: crosshair; }
-.resultBox { margin-top: 20px; padding: 20px; border-radius: 15px; }
-.resultBox.genuine { background: #d4edda; border: 3px solid #28a745; animation: popIn 0.7s ease; }
-.resultBox.uncertain { background: #fff3cd; border: 3px solid #fd7e14; animation: pulseBox 1s ease infinite alternate; }
-.resultBox.forgery { background: #f8d7da; border: 3px solid #dc3545; animation: shakeBox 0.6s ease 2; }
-@keyframes popIn { 0%{opacity:0; transform:scale(0.6)} 60%{transform:scale(1.06)} 100%{opacity:1; transform:scale(1)} }
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 18px; }
+.box { background: #f7f8ff; padding: 26px; border-radius: 24px; max-width: 1050px; margin: auto; box-shadow: 0 15px 40px rgba(0,0,0,.3); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { margin: 0; color: #222; }
+.sub { color: #666; margin: 6px 0 0; }
+.back { background: white; color: #667eea; padding: 10px 16px; border-radius: 12px; font-weight: bold; text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+.card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 8px 24px rgba(102,126,234,.15); }
+.card h2 { margin: 0 0 6px; font-size: 21px; }
+.hint { color: #777; font-size: 14px; margin: 0 0 14px; }
+.uploadBox { display: block; border: 2px dashed #aab4ff; background: #f0f2ff; border-radius: 16px; padding: 16px; margin-top: 12px; cursor: pointer; text-align: center; transition: .2s; }
+.uploadBox:hover { border-color: #667eea; background: #e8ebff; transform: translateY(-2px); }
+.uploadBox b { display: block; color: #333; margin-bottom: 5px; }
+.uploadBox span { color: #777; font-size: 13px; }
+input[type=file] { display: none; }
+img, video { width: 100%; height: 150px; object-fit: contain; background: white; margin-top: 12px; border: 2px solid #dfe3ff; border-radius: 14px; }
+.tabs { display: flex; gap: 8px; background: #eef0ff; padding: 6px; border-radius: 14px; }
+.tabBtn { flex: 1; border: 0; padding: 11px 6px; border-radius: 10px; background: transparent; font-weight: bold; cursor: pointer; color: #555; }
+.tabBtn.active { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+.panel { display: none; padding-top: 14px; }
+.panel.active { display: block; }
+button { padding: 12px 18px; font-size: 15px; margin: 8px 4px 0; background: #007bff; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; }
+.captureBtn { background: #dc3545; }
+.clearBtn { background: #6c757d; }
+.useBtn { background: #fd7e14; }
+#drawPad { width: 100%; height: 210px; background: white; border: 2px dashed #667eea; border-radius: 14px; touch-action: none; cursor: crosshair; }
+#status { display: none; background: #d4edda; color: #155724; padding: 11px; border-radius: 12px; font-weight: bold; text-align: center; margin-top: 14px; }
+.verifyBtn { width: 100%; margin: 20px 0 0; padding: 16px; font-size: 19px; border-radius: 16px; background: linear-gradient(135deg, #28a745, #1e7e34); box-shadow: 0 10px 24px rgba(40,167,69,.35); }
+.resultBox { margin-top: 20px; padding: 22px; border-radius: 20px; text-align: center; background: white; }
+.resultBox.genuine { border: 3px solid #28a745; animation: popIn .7s ease; }
+.resultBox.uncertain { border: 3px solid #fd7e14; animation: pulseBox 1s ease infinite alternate; }
+.resultBox.forgery { border: 3px solid #dc3545; animation: shakeBox .6s ease 2; }
+@keyframes popIn { 0%{opacity:0;transform:scale(.6)} 60%{transform:scale(1.04)} 100%{opacity:1;transform:scale(1)} }
 @keyframes shakeBox { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-12px)} 40%{transform:translateX(12px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }
-@keyframes pulseBox { from{transform:scale(1)} to{transform:scale(1.03)} }
-.resultIcon { font-size: 70px; animation: bounceIcon 0.8s ease infinite alternate; }
-@keyframes bounceIcon { from{transform:translateY(0) scale(1)} to{transform:translateY(-12px) scale(1.08)} }
+@keyframes pulseBox { from{transform:scale(1)} to{transform:scale(1.02)} }
+.resultIcon { font-size: 68px; }
 .scoreBar { background: #e9ecef; height: 18px; border-radius: 20px; overflow: hidden; margin: 12px 0; }
 .scoreFill { height: 100%; width: 0; border-radius: 20px; transition: width 1.4s ease; }
-a { color: #667eea; font-weight: bold; text-decoration: none; }
-.compareBox { display: flex; gap: 10px; margin-top: 15px; }
+.compareBox { display: flex; gap: 12px; margin-top: 15px; }
 .compareItem { flex: 1; }
-.compareItem img { width: 100%; height: 120px; object-fit: contain; background: white; border: 2px solid #667eea; }
-.compareItem p { font-weight: bold; margin: 5px 0; font-size: 14px; }
-.refBox { background: #f0f2ff; border: 2px dashed #667eea; border-radius: 15px; padding: 10px; margin-top: 12px; }
-.refBox h3 { margin-top: 5px; }
-.optional { color: #888; font-size: 13px; font-weight: normal; }
+.compareItem img { height: 140px; }
+.compareItem p { font-weight: bold; }
+.pdfBtn { display: inline-block; background: #dc3545; color: white; padding: 12px 25px; border-radius: 12px; text-decoration: none; font-weight: bold; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .box { padding: 18px; } }
 </style>
 </head>
 <body>
 <div class="box">
-<h1>✍️ Verify Signature</h1>
-<form action="/verify" method="POST" enctype="multipart/form-data">
-  <h3>1. Original Signature 1</h3>
-  <input type="file" name="reference" id="refInput" accept="image/*" required>
-  <div><img id="refPreview" style="display:none;"></div>
-
-  <div class="refBox">
-    <h3>🖼️ Original Signature 2 <span class="optional">(Optional)</span></h3>
-    <input type="file" name="reference2" id="ref2Input" accept="image/*">
-    <div><img id="ref2Preview" style="display:none;"></div>
-  </div>
-
-  <div class="refBox">
-    <h3>🖼️ Original Signature 3 <span class="optional">(Optional)</span></h3>
-    <input type="file" name="reference3" id="ref3Input" accept="image/*">
-    <div><img id="ref3Preview" style="display:none;"></div>
-  </div>
-
-  <h3>2. Check Signature</h3>
-  <p>📁 Upload a photo, or 📷 Use Live Camera, or ✍️ Draw below</p>
-  <input type="file" name="signature" id="fileInput" accept="image/*" required>
-  <div><img id="preview" style="display:none;"></div>
-
-  <div>
-    <video id="camera" autoplay playsinline style="display:none;"></video>
-    <canvas id="canvas" style="display:none;"></canvas>
-  </div>
-  <button type="button" id="startBtn">📷 Start Camera</button>
-  <button type="button" id="captureBtn" class="captureBtn" style="display:none;">📸 Capture Photo</button>
-
-  <h3>✍️ Drawing Pad</h3>
-  <canvas id="drawPad" width="400" height="200"></canvas>
-  <br>
-  <button type="button" id="clearBtn" class="clearBtn">🧹 Clear</button>
-  <button type="button" id="useDrawBtn" class="useBtn">✅ Use This Signature</button>
-
-  <br>
-  <button type="submit" class="verifyBtn">✅ Verify</button>
-</form>
-<br><a href="/dashboard">⬅ Back to Dashboard</a>
-{% if result %}
-<div class="resultBox {% if confidence >= 70 %}genuine{% elif confidence >= 55 %}uncertain{% else %}forgery{% endif %}" id="resultBox">
-  <div class="resultIcon">{% if confidence >= 70 %}🎉{% elif confidence >= 55 %}⚠️{% else %}🚨{% endif %}</div>
-  <h2>{{ result }}</h2>
-  <h1 style="font-size:50px; margin:5px;"><span id="scoreCount">0</span>%</h1>
-  <p>Confidence Score</p>
-  <p style="font-weight:bold;">🏆 {{ ref_count }} reference oda compare panni best match</p>
-  <div class="scoreBar">
-    <div class="scoreFill" id="scoreFill" style="background:{% if confidence >= 70 %}#28a745{% elif confidence >= 55 %}#fd7e14{% else %}#dc3545{% endif %};"></div>
-  </div>
-
-  <div class="compareBox">
-    <div class="compareItem">
-      <p>📌 Best Original</p>
-      <img src="{{ ref_url }}">
+  <div class="top">
+    <div>
+      <h1>✍️ Verify Signature</h1>
+      <p class="sub">Original signature oda check signature ah compare pannalam</p>
     </div>
-    <div class="compareItem">
-      <p>✍️ Checked</p>
-      <img src="{{ test_url }}">
-    </div>
+    <a class="back" href="/dashboard">⬅ Dashboard</a>
   </div>
 
-  {% if confidence >= 70 %}
-    <p style="color:green; font-weight:bold;">✅ Genuine - Signature Matched Successfully!</p>
-  {% elif confidence >= 55 %}
-    <p style="color:orange; font-weight:bold;">⚠️ Uncertain - Please Verify Manually!</p>
-  {% else %}
-    <p style="color:red; font-weight:bold;">❌ Forgery Suspected!</p>
+  <form action="/verify" method="POST" enctype="multipart/form-data">
+    <div class="grid">
+      <div class="card">
+        <h2>📌 Original Signatures</h2>
+        <p class="hint">1 compulsory, 2 and 3 optional. More reference na result innum accurate.</p>
+
+        <label class="uploadBox" for="refInput">
+          <b>🖼️ Original Signature 1</b>
+          <span>Click panni photo select pannu</span>
+          <img id="refPreview" style="display:none;">
+        </label>
+        <input type="file" name="reference" id="refInput" accept="image/*" required>
+
+        <label class="uploadBox" for="ref2Input">
+          <b>🖼️ Original Signature 2</b>
+          <span>Optional</span>
+          <img id="ref2Preview" style="display:none;">
+        </label>
+        <input type="file" name="reference2" id="ref2Input" accept="image/*">
+
+        <label class="uploadBox" for="ref3Input">
+          <b>🖼️ Original Signature 3</b>
+          <span>Optional</span>
+          <img id="ref3Preview" style="display:none;">
+        </label>
+        <input type="file" name="reference3" id="ref3Input" accept="image/*">
+      </div>
+
+      <div class="card">
+        <h2>🔍 Check Signature</h2>
+        <p class="hint">Upload, camera, illa draw, edhu venaalum use pannalam.</p>
+
+        <div class="tabs">
+          <button type="button" class="tabBtn active" onclick="showTab('uploadPanel', this)">📁 Upload</button>
+          <button type="button" class="tabBtn" onclick="showTab('cameraPanel', this)">📷 Camera</button>
+          <button type="button" class="tabBtn" onclick="showTab('drawPanel', this)">✍️ Draw</button>
+        </div>
+
+        <div id="uploadPanel" class="panel active">
+          <label class="uploadBox" for="fileInput">
+            <b>📁 Check Signature Photo</b>
+            <span>Click panni photo select pannu</span>
+          </label>
+        </div>
+
+        <div id="cameraPanel" class="panel">
+          <video id="camera" autoplay playsinline style="display:none;"></video>
+          <canvas id="canvas" style="display:none;"></canvas>
+          <button type="button" id="startBtn">📷 Start Camera</button>
+          <button type="button" id="captureBtn" class="captureBtn" style="display:none;">📸 Capture Photo</button>
+        </div>
+
+        <div id="drawPanel" class="panel">
+          <canvas id="drawPad" width="400" height="200"></canvas>
+          <button type="button" id="clearBtn" class="clearBtn">🧹 Clear</button>
+          <button type="button" id="useDrawBtn" class="useBtn">✅ Use This Signature</button>
+        </div>
+
+        <input type="file" name="signature" id="fileInput" accept="image/*" required>
+        <img id="preview" style="display:none;">
+        <div id="status"></div>
+      </div>
+    </div>
+
+    <button type="submit" class="verifyBtn">✅ Verify Signature</button>
+  </form>
+
+  {% if result %}
+  <div class="resultBox {% if confidence >= 70 %}genuine{% elif confidence >= 55 %}uncertain{% else %}forgery{% endif %}" id="resultBox">
+    <div class="resultIcon">{% if confidence >= 70 %}🎉{% elif confidence >= 55 %}⚠️{% else %}🚨{% endif %}</div>
+    <h2>{{ result }}</h2>
+    <h1 style="font-size:52px;"><span id="scoreCount">0</span>%</h1>
+    <p>Confidence Score</p>
+    <p><b>🏆 {{ ref_count }} reference oda compare panni best match</b></p>
+    <div class="scoreBar">
+      <div class="scoreFill" id="scoreFill" style="background:{% if confidence >= 70 %}#28a745{% elif confidence >= 55 %}#fd7e14{% else %}#dc3545{% endif %};"></div>
+    </div>
+    <div class="compareBox">
+      <div class="compareItem"><p>📌 Best Original</p><img src="{{ ref_url }}"></div>
+      <div class="compareItem"><p>✍️ Checked</p><img src="{{ test_url }}"></div>
+    </div>
+    {% if confidence >= 70 %}
+      <p style="color:green;font-weight:bold;">✅ Genuine - Signature Matched Successfully!</p>
+    {% elif confidence >= 55 %}
+      <p style="color:orange;font-weight:bold;">⚠️ Uncertain - Please Verify Manually!</p>
+    {% else %}
+      <p style="color:red;font-weight:bold;">❌ Forgery Suspected!</p>
+    {% endif %}
+    <a class="pdfBtn" href="/download_report?result={{ result }}&confidence={{ confidence }}">📄 Download PDF Report</a>
+  </div>
   {% endif %}
-  <br>
-  <a href="/download_report?result={{ result }}&confidence={{ confidence }}" style="display:inline-block; background:#dc3545; color:white; padding:12px 25px; border-radius:10px; text-decoration:none; font-weight:bold;">📄 Download PDF Report</a>
 </div>
-{% endif %}
-</div>
+
 <script>
+function showTab(panelId, btn){
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tabBtn').forEach(b => b.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  btn.classList.add('active');
+}
+function showStatus(text){
+  let s = document.getElementById('status');
+  s.innerText = text;
+  s.style.display = 'block';
+}
 function showPreview(inputId, previewId){
   document.getElementById(inputId).addEventListener('change', function(e){
     let file = e.target.files[0];
-    if(file){ document.getElementById(previewId).src = URL.createObjectURL(file); document.getElementById(previewId).style.display = 'block'; }
+    if(file){
+      document.getElementById(previewId).src = URL.createObjectURL(file);
+      document.getElementById(previewId).style.display = 'block';
+      if(inputId === 'fileInput') showStatus('✅ Check signature ready!');
+    }
   });
 }
 showPreview('refInput', 'refPreview');
@@ -157,7 +213,7 @@ document.getElementById('captureBtn').addEventListener('click', function(){
     video.style.display = 'none';
     document.getElementById('captureBtn').style.display = 'none';
     document.getElementById('startBtn').style.display = 'inline-block';
-    alert('Photo captured! Now click Verify ✅');
+    showStatus('📸 Photo captured! Ippo Verify click pannu ✅');
   }, 'image/jpeg');
 });
 
@@ -205,7 +261,7 @@ document.getElementById('useDrawBtn').addEventListener('click', function(){
     document.getElementById('fileInput').files = dt.files;
     document.getElementById('preview').src = URL.createObjectURL(blob);
     document.getElementById('preview').style.display = 'block';
-    alert('Drawing saved! Now click Verify ✅');
+    showStatus('✍️ Drawing saved! Ippo Verify click pannu ✅');
   }, 'image/png');
 });
 
