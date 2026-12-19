@@ -5,42 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 * { box-sizing: border-box; font-family: Arial, sans-serif; }
-body { margin: 0; padding: 15px; min-height: 100vh; background: linear-gradient(135deg, #0f2027, #203a43, #667eea, #764ba2); }
-.box { background: rgba(255,255,255,0.97); max-width: 900px; margin: auto; padding: 25px; border-radius: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
-h1 { text-align: center; margin: 0; font-size: 34px; }
-.sub { text-align: center; color: #666; margin-bottom: 20px; }
+body { margin: 0; padding: 15px; min-height: 100vh; background: linear-gradient(135deg, #164e63, #0891b2, #22d3ee, #0e7490); background-size: 300% 300%; animation: bgMove 10s ease infinite; overflow-x: hidden; position: relative; }
+@keyframes bgMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+.circle { position: fixed; border-radius: 50%; background: rgba(255,255,255,0.14); animation: float 7s ease-in-out infinite; z-index: 0; pointer-events: none; }
+.c1 { width: 180px; height: 180px; top: -50px; left: -50px; }
+.c2 { width: 120px; height: 120px; bottom: 40px; right: -30px; animation-delay: 1.5s; }
+.c3 { width: 70px; height: 70px; top: 25%; right: 12%; animation-delay: 3s; }
+.c4 { width: 50px; height: 50px; bottom: 20%; left: 10%; animation-delay: 2s; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-25px)} }
+.box { position: relative; z-index: 2; background: linear-gradient(180deg, #cffafe, #ecfeff 35%, #ffffff); max-width: 900px; margin: auto; padding: 25px; border-radius: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); border: 2px solid #67e8f9; }
+h1 { text-align: center; margin: 0; font-size: 34px; color: #102a33; }
+.sub { text-align: center; color: #5b737c; margin-bottom: 20px; }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 25px; }
 .stat { padding: 20px 10px; border-radius: 18px; color: white; text-align: center; }
 .stat h2 { margin: 0; font-size: 34px; }
 .stat p { margin: 5px 0 0 0; font-weight: bold; }
-.blue { background: linear-gradient(135deg,#667eea,#764ba2); }
+.blue { background: linear-gradient(135deg,#0f2027,#0e7490); }
 .green { background: linear-gradient(135deg,#11998e,#38ef7d); }
 .red { background: linear-gradient(135deg,#eb3349,#f45c43); }
 .orange { background: linear-gradient(135deg,#f7971e,#ffd200); }
-h2.title { margin: 25px 0 12px 0; }
-.tableBox { overflow-x: auto; border-radius: 15px; border: 1px solid #e5e5e5; }
+h2.title { margin: 25px 0 12px 0; color: #102a33; }
+.tableBox { overflow-x: auto; border-radius: 15px; border: 1px solid #cffafe; background: white; }
 table { width: 100%; border-collapse: collapse; min-width: 550px; }
-th { background: linear-gradient(135deg,#667eea,#764ba2); color: white; padding: 14px; text-align: left; white-space: nowrap; }
-td { padding: 13px 14px; border-bottom: 1px solid #eee; word-break: break-all; }
-tr:nth-child(even) td { background: #f8f9fa; }
+th { background: linear-gradient(135deg,#164e63,#0891b2); color: white; padding: 14px; text-align: left; white-space: nowrap; }
+td { padding: 13px 14px; border-bottom: 1px solid #e0f2f5; word-break: break-all; }
+tr:nth-child(even) td { background: #f0fdff; }
 .usersTable { min-width: 750px; }
 .badge { padding: 6px 12px; border-radius: 20px; color: white; font-weight: bold; font-size: 13px; white-space: nowrap; }
 .genuine { background: #28a745; }
 .forgery { background: #dc3545; }
 .uncertain { background: #fd7e14; }
 .score { font-weight: bold; font-size: 17px; }
-.loginTime { font-weight: bold; color: #667eea; white-space: nowrap; }
+.loginTime { font-weight: bold; color: #0e7490; white-space: nowrap; }
 .stars { color: #ff9800; font-size: 18px; white-space: nowrap; }
 .deleteBtn { background: #dc3545; color: white; border: none; padding: 9px 15px; border-radius: 9px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 .deleteBtn:hover { background: #b02a37; }
 .buttons { display: flex; gap: 12px; margin-top: 25px; }
 .buttons a { flex: 1; text-align: center; padding: 15px; border-radius: 12px; color: white; font-weight: bold; text-decoration: none; }
-.dashboardBtn { background: linear-gradient(135deg,#667eea,#764ba2); }
+.dashboardBtn { background: linear-gradient(135deg,#164e63,#0891b2); }
 .logoutBtn { background: #dc3545; }
 @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, 1fr); } }
 </style>
 </head>
 <body>
+<div class="circle c1"></div>
+<div class="circle c2"></div>
+<div class="circle c3"></div>
+<div class="circle c4"></div>
+
 <div class="box">
   <h1>👑 Admin Panel</h1>
   <p class="sub">Signature Verification System</p>
@@ -104,16 +116,21 @@ tr:nth-child(even) td { background: #f8f9fa; }
   <h2 class="title">💬 User Feedbacks ({{ feedbacks|length }})</h2>
   <div class="tableBox">
     <table>
-      <tr><th>User</th><th>Rating</th><th>Feedback</th><th>Date</th></tr>
+      <tr><th>User</th><th>Rating</th><th>Feedback</th><th>Date</th><th>Action</th></tr>
       {% for f in feedbacks %}
       <tr>
         <td><b>👤 {{ f[1] }}</b></td>
         <td class="stars">{{ '★' * f[2] }}{{ '☆' * (5 - f[2]) }}</td>
         <td>{{ f[3] }}</td>
         <td class="loginTime">{{ f[4] }}</td>
+        <td>
+          <form method="POST" action="/delete_feedback/{{ f[0] }}" onsubmit="return confirm('Delete this feedback?')">
+            <button type="submit" class="deleteBtn">🗑️ Delete</button>
+          </form>
+        </td>
       </tr>
       {% else %}
-      <tr><td colspan="4" style="text-align:center; color:#888;">No feedback yet</td></tr>
+      <tr><td colspan="5" style="text-align:center; color:#888;">No feedback yet</td></tr>
       {% endfor %}
     </table>
   </div>
