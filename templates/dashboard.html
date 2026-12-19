@@ -5,26 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
-.box { background: white; padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-h1 { margin: 0; }
-p { color: #666; }
+body { font-family: Arial; background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+.box { background: #f2fbfc; padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+h1 { margin: 0; color: #102a33; }
+p { color: #5b737c; }
 .cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
 .card { flex: 1; min-width: 110px; padding: 15px; border-radius: 15px; color: white; }
 .card h2 { margin: 5px 0; font-size: 28px; }
 .card p { color: white; margin: 0; font-size: 13px; }
-.total { background: #667eea; }
+.total { background: linear-gradient(135deg, #0f2027, #0e7490); }
 .genuine { background: #28a745; }
 .forgery { background: #dc3545; }
 .accuracy { background: #ff9800; }
 .btn { display: inline-block; padding: 13px 25px; background: #28a745; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 17px; margin: 5px; }
-.btn2 { display: inline-block; padding: 12px 20px; background: #007bff; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; margin: 5px; }
-.how { background: #f8f9fa; padding: 20px; border-radius: 15px; text-align: left; margin-top: 20px; }
-.how h3 { text-align: center; margin-top: 0; }
+.btn2 { display: inline-block; padding: 12px 20px; background: #0891b2; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; margin: 5px; }
+.how { background: #ecfeff; padding: 20px; border-radius: 15px; text-align: left; margin-top: 20px; border: 1px solid #cffafe; }
+.how h3 { text-align: center; margin-top: 0; color: #164e63; }
 .how p { color: #333; margin: 8px 0; }
-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
-th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
-th { background: #f1f1f1; }
+table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; background: white; border-radius: 12px; overflow: hidden; }
+th, td { padding: 10px; border-bottom: 1px solid #e0f2f5; text-align: left; }
+th { background: #e0f7fa; color: #164e63; }
 </style>
 </head>
 <body>
@@ -54,7 +54,7 @@ new Chart(document.getElementById('myChart'), {
 </script>
 
 <a href="/verify" class="btn">Verify New Signature</a><br>
-<a href="/profile" class="btn2" style="background:#764ba2;">👤 My Profile</a>
+<a href="/profile" class="btn2" style="background:#203a43;">👤 My Profile</a>
 <a href="/history" class="btn2">View Full History</a>
 <a href="/feedback" class="btn2" style="background:#ff9800;">💬 Feedback</a>
 <a href="/logout" class="btn2" style="background:#6c757d;">Logout</a>
@@ -66,7 +66,7 @@ new Chart(document.getElementById('myChart'), {
 <p><b>3. Get Result in Seconds:</b> Get Genuine or Forgery result with Confidence Score and PDF Report.</p>
 </div>
 
-<h3 style="text-align:left; margin-top:25px;">Recent Activity - Last 5 Verifications</h3>
+<h3 style="text-align:left; margin-top:25px; color:#102a33;">Recent Activity - Last 5 Verifications</h3>
 <table>
 <tr><th>File</th><th>Result</th><th>Confidence</th><th>Date</th></tr>
 {% for r in rows %}
