@@ -57,7 +57,7 @@ button { padding: 12px 18px; font-size: 15px; margin: 8px 4px 0; background: #00
   <div class="top">
     <div>
       <h1>✍️ Verify Signature</h1>
-      <p class="sub">Original signature oda check signature ah compare pannalam</p>
+      <p class="sub">Compare the check signature with the original signature</p>
     </div>
     <a class="back" href="/dashboard">⬅ Dashboard</a>
   </div>
@@ -66,11 +66,11 @@ button { padding: 12px 18px; font-size: 15px; margin: 8px 4px 0; background: #00
     <div class="grid">
       <div class="card">
         <h2>📌 Original Signatures</h2>
-        <p class="hint">1 compulsory, 2 and 3 optional. More reference na result innum accurate.</p>
+        <p class="hint">Reference 1 is required. References 2 and 3 are optional for better accuracy.</p>
 
         <label class="uploadBox" for="refInput">
           <b>🖼️ Original Signature 1</b>
-          <span>Click panni photo select pannu</span>
+          <span>Click to select a photo</span>
           <img id="refPreview" style="display:none;">
         </label>
         <input type="file" name="reference" id="refInput" accept="image/*" required>
@@ -92,7 +92,7 @@ button { padding: 12px 18px; font-size: 15px; margin: 8px 4px 0; background: #00
 
       <div class="card">
         <h2>🔍 Check Signature</h2>
-        <p class="hint">Upload, camera, illa draw, edhu venaalum use pannalam.</p>
+        <p class="hint">Upload a photo, use the camera, or draw the signature.</p>
 
         <div class="tabs">
           <button type="button" class="tabBtn active" onclick="showTab('uploadPanel', this)">📁 Upload</button>
@@ -103,7 +103,7 @@ button { padding: 12px 18px; font-size: 15px; margin: 8px 4px 0; background: #00
         <div id="uploadPanel" class="panel active">
           <label class="uploadBox" for="fileInput">
             <b>📁 Check Signature Photo</b>
-            <span>Click panni photo select pannu</span>
+            <span>Click to select a photo</span>
           </label>
         </div>
 
@@ -135,7 +135,7 @@ button { padding: 12px 18px; font-size: 15px; margin: 8px 4px 0; background: #00
     <h2>{{ result }}</h2>
     <h1 style="font-size:52px;"><span id="scoreCount">0</span>%</h1>
     <p>Confidence Score</p>
-    <p><b>🏆 {{ ref_count }} reference oda compare panni best match</b></p>
+    <p><b>🏆 Best match from {{ ref_count }} reference signature(s)</b></p>
     <div class="scoreBar">
       <div class="scoreFill" id="scoreFill" style="background:{% if confidence >= 70 %}#28a745{% elif confidence >= 55 %}#fd7e14{% else %}#dc3545{% endif %};"></div>
     </div>
@@ -213,7 +213,7 @@ document.getElementById('captureBtn').addEventListener('click', function(){
     video.style.display = 'none';
     document.getElementById('captureBtn').style.display = 'none';
     document.getElementById('startBtn').style.display = 'inline-block';
-    showStatus('📸 Photo captured! Ippo Verify click pannu ✅');
+    showStatus('📸 Photo captured! Now click Verify ✅');
   }, 'image/jpeg');
 });
 
@@ -261,7 +261,7 @@ document.getElementById('useDrawBtn').addEventListener('click', function(){
     document.getElementById('fileInput').files = dt.files;
     document.getElementById('preview').src = URL.createObjectURL(blob);
     document.getElementById('preview').style.display = 'block';
-    showStatus('✍️ Drawing saved! Ippo Verify click pannu ✅');
+    showStatus('✍️ Drawing saved! Now click Verify ✅');
   }, 'image/png');
 });
 
