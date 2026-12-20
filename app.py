@@ -1,6 +1,7 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file, send_from_directory
+from flask import Flask, render_template, request, redirect, url_for, session, flash, send_file, send_from_directory, Response
 import os
 import threading
+import base64
 from database import init_db, get_db
 from predict import predict_signature
 from fpdf import FPDF
@@ -92,6 +93,37 @@ def profile():
     forgery = conn.execute("SELECT COUNT(*) FROM history WHERE username=? AND result LIKE '%Forgery%'", (session['username'],)).fetchone()[0]
     conn.close()
     return render_template('profile.html', username=session['username'], total=total, genuine=genuine, forgery=forgery, message=message)
+
+@app.route('/upload_photo', methods=['POST'])
+def upload_photo():
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    file = request.files.get('photo')
+    if file and file.filename != '':
+        photo_data = base64.b64encode(file.read()).decode('utf-8')
+        conn = get_db()
+        try:
+            conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT")
+        except:
+            pass
+        conn.execute("UPDATE users SET photo=? WHERE username=?", (photo_data, session['username']))
+        conn.commit()
+        conn.close()
+    return redirect(url_for('profile'))
+
+@app.route('/profile_photo/<username>')
+def profile_photo(username):
+    conn = get_db()
+    try:
+        conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT")
+        conn.commit()
+    except:
+        pass
+    user = conn.execute("SELECT photo FROM users WHERE username=?", (username,)).fetchone()
+    conn.close()
+    if user and user[0]:
+        return Response(base64.b64decode(user[0]), mimetype='image/jpeg')
+    return '', 404
 
 @app.route('/feedback', methods=['GET', 'POST'])
 def feedback():
