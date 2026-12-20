@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 import os
 import threading
 import base64
+import csv
 from database import init_db, get_db
 from predict import predict_signature
 from fpdf import FPDF
@@ -198,6 +199,21 @@ def history():
     rows = conn.execute("SELECT * FROM history WHERE username=? ORDER BY id DESC", (session['username'],)).fetchall()
     conn.close()
     return render_template('history.html', history=rows)
+
+@app.route('/export_history')
+def export_history():
+    if 'username' not in session:
+        return redirect(url_for('login'))
+    conn = get_db()
+    rows = conn.execute("SELECT * FROM history WHERE username=? ORDER BY id DESC", (session['username'],)).fetchall()
+    conn.close()
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(['ID', 'Username', 'Filename', 'Result', 'Confidence', 'Date'])
+    for r in rows:
+        writer.writerow([r[0], r[1], r[2], r[3], r[4], r[5] if len(r) > 5 else ''])
+    return Response(output.getvalue(), mimetype='text/csv',
+                    headers={'Content-Disposition': 'attachment; filename=history.csv'})
 
 @app.route('/delete_history/<int:history_id>', methods=['POST'])
 def delete_history(history_id):
