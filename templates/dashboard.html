@@ -20,7 +20,7 @@ p { color: #5b737c; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .lastLogin { margin-top: -8px; font-size: 13px; }
 .lastLogin b { color: #0e7490; }
-.cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+.cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0 15px 0; }
 .card { flex: 1; min-width: 110px; padding: 15px; border-radius: 15px; color: white; }
 .card h2 { margin: 5px 0; font-size: 28px; }
 .card p { color: white; margin: 0; font-size: 13px; }
@@ -28,6 +28,10 @@ p { color: #5b737c; }
 .genuine { background: #28a745; }
 .forgery { background: #dc3545; }
 .accuracy { background: #ff9800; }
+.progressBox { text-align: left; margin: 5px 0 15px 0; }
+.progressBox p { margin: 0 0 6px 0; font-weight: bold; color: #164e63; }
+.progressBg { background: #e0f2f5; border-radius: 20px; height: 16px; overflow: hidden; }
+.progressFill { height: 100%; background: linear-gradient(90deg, #0891b2, #28a745); border-radius: 20px; }
 .btn { display: inline-block; padding: 13px 25px; background: #28a745; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 17px; margin: 5px; }
 .btn2 { display: inline-block; padding: 12px 20px; background: #0891b2; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; margin: 5px; }
 .how { background: #ecfeff; padding: 20px; border-radius: 15px; text-align: left; margin-top: 20px; border: 1px solid #cffafe; }
@@ -56,11 +60,20 @@ th { background: #e0f7fa; color: #164e63; }
 <p>Signature Verification Dashboard</p>
 <p class="lastLogin">🕒 Last Login: <b>{{ last_login }}</b></p>
 
+{% set success = ((genuine / total * 100)|round(1)) if total > 0 else 0 %}
+
 <div class="cards">
   <div class="card total"><h2>{{ total }}</h2><p>Total Verifications</p></div>
   <div class="card genuine"><h2>{{ genuine }}</h2><p>Genuine</p></div>
   <div class="card forgery"><h2>{{ forgery }}</h2><p>Forgery</p></div>
-  <div class="card accuracy"><h2>92%</h2><p>System Accuracy</p></div>
+  <div class="card accuracy"><h2>{{ success }}%</h2><p>Success Rate</p></div>
+</div>
+
+<div class="progressBox">
+  <p>📈 Success Rate: {{ success }}%</p>
+  <div class="progressBg">
+    <div class="progressFill" style="width:{{ success }}%;"></div>
+  </div>
 </div>
 
 <div style="max-width:350px; margin:20px auto;">
