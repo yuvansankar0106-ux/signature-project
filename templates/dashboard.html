@@ -102,11 +102,6 @@ body.dark .darkBtn { background: #facc15; }
   </div>
 </div>
 
-<h3 class="chartTitle">🥧 Result Distribution</h3>
-<div style="max-width:350px; margin:10px auto;">
-<canvas id="myChart"></canvas>
-</div>
-
 <h3 class="chartTitle">📊 Genuine vs Forgery</h3>
 <div style="max-width:450px; margin:10px auto 20px auto;">
 <canvas id="barChart"></canvas>
@@ -167,17 +162,6 @@ if (localStorage.getItem('darkMode') === 'on') {
   document.body.classList.add('dark');
   document.getElementById('darkBtn').innerHTML = '☀️';
 }
-
-new Chart(document.getElementById('myChart'), {
-  type: 'pie',
-  data: {
-    labels: ['Genuine', 'Forgery', 'Other'],
-    datasets: [{ data: [{{ genuine }}, {{ forgery }}, {{ other }}], backgroundColor: ['#28a745', '#dc3545', '#ff9800'] }]
-  },
-  options: {
-    plugins: { legend: { labels: { color: '#0891b2', font: { weight: 'bold' } } } }
-  }
-});
 
 new Chart(document.getElementById('barChart'), {
   type: 'bar',
