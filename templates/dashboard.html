@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #164e63, #0891b2, #22d3ee, #0e7490); background-size: 300% 300%; animation: bgMove 10s ease infinite; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; overflow-x: hidden; position: relative; }
+body { font-family: Arial; background: linear-gradient(135deg, #164e63, #0891b2, #22d3ee, #0e7490); background-size: 300% 300%; animation: bgMove 10s ease infinite; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; overflow-x: hidden; position: relative; transition: 0.3s; }
 @keyframes bgMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
 .circle { position: fixed; border-radius: 50%; background: rgba(255,255,255,0.14); animation: float 7s ease-in-out infinite; z-index: 0; pointer-events: none; }
 .c1 { width: 180px; height: 180px; top: -50px; left: -50px; }
@@ -13,7 +13,8 @@ body { font-family: Arial; background: linear-gradient(135deg, #164e63, #0891b2,
 .c3 { width: 70px; height: 70px; top: 25%; right: 12%; animation-delay: 3s; }
 .c4 { width: 50px; height: 50px; bottom: 20%; left: 10%; animation-delay: 2s; }
 @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-25px)} }
-.box { position: relative; z-index: 2; background: linear-gradient(180deg, #cffafe, #ecfeff 45%, #ffffff); padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); border: 2px solid #67e8f9; }
+.box { position: relative; z-index: 2; background: linear-gradient(180deg, #cffafe, #ecfeff 45%, #ffffff); padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); border: 2px solid #67e8f9; transition: 0.3s; }
+.darkBtn { position: absolute; top: 15px; right: 15px; width: 45px; height: 45px; border-radius: 50%; border: none; background: #164e63; color: white; font-size: 20px; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
 h1 { margin: 10px 0 0 0; color: #102a33; }
 p { color: #5b737c; }
 .avatar { width: 95px; height: 95px; border-radius: 50%; background: linear-gradient(135deg, #164e63, #0891b2); color: white; font-size: 42px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: auto; border: 4px solid #22d3ee; overflow: hidden; }
@@ -37,6 +38,7 @@ p { color: #5b737c; }
 .how { background: #ecfeff; padding: 20px; border-radius: 15px; text-align: left; margin-top: 20px; border: 1px solid #cffafe; }
 .how h3 { text-align: center; margin-top: 0; color: #164e63; }
 .how p { color: #333; margin: 8px 0; }
+.recentTitle { text-align: left; margin-top: 25px; color: #102a33; }
 table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; background: white; border-radius: 12px; overflow: hidden; }
 th, td { padding: 10px; border-bottom: 1px solid #e0f2f5; text-align: left; }
 th { background: #e0f7fa; color: #164e63; }
@@ -44,6 +46,21 @@ th { background: #e0f7fa; color: #164e63; }
 .badgeGenuine { background: #28a745; }
 .badgeForgery { background: #dc3545; }
 .badgeOther { background: #ff9800; }
+
+body.dark { background: linear-gradient(135deg, #020617, #0f172a, #164e63, #020617); background-size: 300% 300%; }
+body.dark .box { background: linear-gradient(180deg, #0f172a, #1e293b); border-color: #155e75; }
+body.dark h1, body.dark .recentTitle { color: white; }
+body.dark p { color: #cbd5e1; }
+body.dark .lastLogin b { color: #22d3ee; }
+body.dark .progressBox p { color: #a5f3fc; }
+body.dark .progressBg { background: #334155; }
+body.dark .how { background: #1e293b; border-color: #334155; }
+body.dark .how h3 { color: #67e8f9; }
+body.dark .how p { color: #e2e8f0; }
+body.dark table { background: #1e293b; color: #e2e8f0; }
+body.dark th { background: #164e63; color: white; }
+body.dark td { border-bottom: 1px solid #334155; }
+body.dark .darkBtn { background: #facc15; }
 </style>
 </head>
 <body>
@@ -53,6 +70,8 @@ th { background: #e0f7fa; color: #164e63; }
 <div class="circle c4"></div>
 
 <div class="box">
+<button class="darkBtn" id="darkBtn" onclick="toggleDark()">🌙</button>
+
 <div class="avatar">
   <img src="/profile_photo/{{ username }}" onerror="this.style.display='none'; this.parentNode.innerHTML='{{ username[0]|upper }}';">
 </div>
@@ -80,16 +99,6 @@ th { background: #e0f7fa; color: #164e63; }
 <canvas id="myChart"></canvas>
 </div>
 
-<script>
-new Chart(document.getElementById('myChart'), {
-  type: 'pie',
-  data: {
-    labels: ['Genuine', 'Forgery', 'Other'],
-    datasets: [{ data: [{{ genuine }}, {{ forgery }}, {{ other }}], backgroundColor: ['#28a745', '#dc3545', '#ff9800'] }]
-  }
-});
-</script>
-
 <a href="/verify" class="btn">Verify New Signature</a><br>
 <a href="/profile" class="btn2" style="background:#203a43;">👤 My Profile</a>
 <a href="/history" class="btn2">View Full History</a>
@@ -103,7 +112,7 @@ new Chart(document.getElementById('myChart'), {
 <p><b>3. Get Result in Seconds:</b> Get Genuine or Forgery result with Confidence Score and PDF Report.</p>
 </div>
 
-<h3 style="text-align:left; margin-top:25px; color:#102a33;">Recent Activity - Last 5 Verifications</h3>
+<h3 class="recentTitle">Recent Activity - Last 5 Verifications</h3>
 <table>
 <tr><th>File</th><th>Result</th><th>Confidence</th><th>Date</th></tr>
 {% for r in rows %}
@@ -123,5 +132,29 @@ new Chart(document.getElementById('myChart'), {
 </table>
 
 </div>
+
+<script>
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  var isDark = document.body.classList.contains('dark');
+  document.getElementById('darkBtn').innerHTML = isDark ? '☀️' : '🌙';
+  localStorage.setItem('darkMode', isDark ? 'on' : 'off');
+}
+if (localStorage.getItem('darkMode') === 'on') {
+  document.body.classList.add('dark');
+  document.getElementById('darkBtn').innerHTML = '☀️';
+}
+
+new Chart(document.getElementById('myChart'), {
+  type: 'pie',
+  data: {
+    labels: ['Genuine', 'Forgery', 'Other'],
+    datasets: [{ data: [{{ genuine }}, {{ forgery }}, {{ other }}], backgroundColor: ['#28a745', '#dc3545', '#ff9800'] }]
+  },
+  options: {
+    plugins: { legend: { labels: { color: '#0891b2', font: { weight: 'bold' } } } }
+  }
+});
+</script>
 </body>
 </html>
