@@ -33,6 +33,7 @@ p { color: #5b737c; }
 .progressBox p { margin: 0 0 6px 0; font-weight: bold; color: #164e63; }
 .progressBg { background: #e0f2f5; border-radius: 20px; height: 16px; overflow: hidden; }
 .progressFill { height: 100%; background: linear-gradient(90deg, #0891b2, #28a745); border-radius: 20px; }
+.chartTitle { color: #164e63; margin: 20px 0 5px 0; }
 .btn { display: inline-block; padding: 13px 25px; background: #28a745; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 17px; margin: 5px; }
 .btn2 { display: inline-block; padding: 12px 20px; background: #0891b2; color: white; border-radius: 10px; text-decoration: none; font-weight: bold; margin: 5px; }
 .how { background: #ecfeff; padding: 20px; border-radius: 15px; text-align: left; margin-top: 20px; border: 1px solid #cffafe; }
@@ -55,7 +56,7 @@ body.dark .box { background: linear-gradient(180deg, #0f172a, #1e293b); border-c
 body.dark h1, body.dark .recentTitle { color: white; }
 body.dark p { color: #cbd5e1; }
 body.dark .lastLogin b { color: #22d3ee; }
-body.dark .progressBox p { color: #a5f3fc; }
+body.dark .progressBox p, body.dark .chartTitle { color: #a5f3fc; }
 body.dark .progressBg { background: #334155; }
 body.dark .how { background: #1e293b; border-color: #334155; }
 body.dark .how h3 { color: #67e8f9; }
@@ -101,8 +102,14 @@ body.dark .darkBtn { background: #facc15; }
   </div>
 </div>
 
-<div style="max-width:350px; margin:20px auto;">
+<h3 class="chartTitle">🥧 Result Distribution</h3>
+<div style="max-width:350px; margin:10px auto;">
 <canvas id="myChart"></canvas>
+</div>
+
+<h3 class="chartTitle">📊 Genuine vs Forgery</h3>
+<div style="max-width:450px; margin:10px auto 20px auto;">
+<canvas id="barChart"></canvas>
 </div>
 
 <a href="/verify" class="btn">Verify New Signature</a><br>
@@ -169,6 +176,26 @@ new Chart(document.getElementById('myChart'), {
   },
   options: {
     plugins: { legend: { labels: { color: '#0891b2', font: { weight: 'bold' } } } }
+  }
+});
+
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Genuine', 'Forgery', 'Other'],
+    datasets: [{
+      label: 'Verifications',
+      data: [{{ genuine }}, {{ forgery }}, {{ other }}],
+      backgroundColor: ['#28a745', '#dc3545', '#ff9800'],
+      borderRadius: 10
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 1, color: '#0891b2', font: { weight: 'bold' } }, grid: { color: 'rgba(8,145,178,0.15)' } },
+      x: { ticks: { color: '#0891b2', font: { weight: 'bold' } }, grid: { display: false } }
+    }
   }
 });
 </script>
