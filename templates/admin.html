@@ -3,6 +3,7 @@
 <head>
 <title>Admin Panel</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 * { box-sizing: border-box; font-family: Arial, sans-serif; }
 body { margin: 0; padding: 15px; min-height: 100vh; background: linear-gradient(135deg, #164e63, #0891b2, #22d3ee, #0e7490); background-size: 300% 300%; animation: bgMove 10s ease infinite; overflow-x: hidden; position: relative; }
@@ -25,21 +26,25 @@ h1 { text-align: center; margin: 0; font-size: 34px; color: #102a33; }
 .red { background: linear-gradient(135deg,#eb3349,#f45c43); }
 .orange { background: linear-gradient(135deg,#f7971e,#ffd200); }
 h2.title { margin: 25px 0 12px 0; color: #102a33; }
+.searchBox { width: 100%; padding: 13px 15px; border: 2px solid #a5f3fc; border-radius: 12px; font-size: 16px; margin-bottom: 12px; outline: none; }
+.searchBox:focus { border-color: #0891b2; }
 .tableBox { overflow-x: auto; border-radius: 15px; border: 1px solid #cffafe; background: white; }
 table { width: 100%; border-collapse: collapse; min-width: 550px; }
 th { background: linear-gradient(135deg,#164e63,#0891b2); color: white; padding: 14px; text-align: left; white-space: nowrap; }
 td { padding: 13px 14px; border-bottom: 1px solid #e0f2f5; word-break: break-all; }
 tr:nth-child(even) td { background: #f0fdff; }
-.usersTable { min-width: 750px; }
+.usersTable { min-width: 850px; }
 .badge { padding: 6px 12px; border-radius: 20px; color: white; font-weight: bold; font-size: 13px; white-space: nowrap; }
 .genuine { background: #28a745; }
 .forgery { background: #dc3545; }
 .uncertain { background: #fd7e14; }
+.blockedBadge { background: #111827; }
 .score { font-weight: bold; font-size: 17px; }
 .loginTime { font-weight: bold; color: #0e7490; white-space: nowrap; }
 .stars { color: #ff9800; font-size: 18px; white-space: nowrap; }
 .deleteBtn { background: #dc3545; color: white; border: none; padding: 9px 15px; border-radius: 9px; font-weight: bold; cursor: pointer; white-space: nowrap; }
-.deleteBtn:hover { background: #b02a37; }
+.blockBtn { background: #111827; color: white; border: none; padding: 9px 15px; border-radius: 9px; font-weight: bold; cursor: pointer; white-space: nowrap; margin-bottom: 6px; }
+.unblockBtn { background: #28a745; color: white; border: none; padding: 9px 15px; border-radius: 9px; font-weight: bold; cursor: pointer; white-space: nowrap; margin-bottom: 6px; }
 .buttons { display: flex; gap: 12px; margin-top: 25px; }
 .buttons a { flex: 1; text-align: center; padding: 15px; border-radius: 12px; color: white; font-weight: bold; text-decoration: none; }
 .dashboardBtn { background: linear-gradient(135deg,#164e63,#0891b2); }
@@ -70,10 +75,16 @@ tr:nth-child(even) td { background: #f0fdff; }
     <div class="stat red"><h2>{{ ns.forgery }}</h2><p>❌ Forgery</p></div>
   </div>
 
+  <h2 class="title">📊 Admin Chart</h2>
+  <div style="max-width:500px; margin:10px auto 20px auto;">
+    <canvas id="adminChart"></canvas>
+  </div>
+
   <h2 class="title">👥 Registered Users</h2>
+  <input type="text" id="searchUser" class="searchBox" placeholder="🔍 Search user..." onkeyup="searchUsers()">
   <div class="tableBox">
-    <table class="usersTable">
-      <tr><th>#</th><th>Username</th><th>Password</th><th>🕒 Last Login</th><th>Action</th></tr>
+    <table class="usersTable" id="usersTable">
+      <tr><th>#</th><th>Username</th><th>Password</th><th>🕒 Last Login</th><th>Status</th><th>Action</th></tr>
       {% for u in users %}
       <tr>
         <td>{{ loop.index }}</td>
@@ -81,7 +92,21 @@ tr:nth-child(even) td { background: #f0fdff; }
         <td>🔒 {{ u[2] }}</td>
         <td class="loginTime">{{ u[3] if u[3] else 'Not logged in yet' }}</td>
         <td>
+          {% if u|length > 5 and u[5] %}
+          <span class="badge blockedBadge">🚫 Blocked</span>
+          {% else %}
+          <span class="badge genuine">✅ Active</span>
+          {% endif %}
+        </td>
+        <td>
           {% if u[1] != 'admin' %}
+          <form method="POST" action="/block_user/{{ u[1] }}">
+            {% if u|length > 5 and u[5] %}
+            <button type="submit" class="unblockBtn">✅ Unblock</button>
+            {% else %}
+            <button type="submit" class="blockBtn" onclick="return confirm('Block user {{ u[1] }}?')">🚫 Block</button>
+            {% endif %}
+          </form>
           <form method="POST" action="/delete_user/{{ u[1] }}" onsubmit="return confirm('Delete user {{ u[1] }}?')">
             <button type="submit" class="deleteBtn">🗑️ Delete</button>
           </form>
@@ -140,5 +165,36 @@ tr:nth-child(even) td { background: #f0fdff; }
     <a href="/logout" class="logoutBtn">🚪 Logout</a>
   </div>
 </div>
+
+<script>
+function searchUsers() {
+  var input = document.getElementById('searchUser').value.toLowerCase();
+  var rows = document.querySelectorAll('#usersTable tr');
+  for (var i = 1; i < rows.length; i++) {
+    var text = rows[i].innerText.toLowerCase();
+    rows[i].style.display = text.includes(input) ? '' : 'none';
+  }
+}
+
+new Chart(document.getElementById('adminChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Total', 'Users', 'Genuine', 'Forgery'],
+    datasets: [{
+      label: 'Count',
+      data: [{{ total }}, {{ users|length }}, {{ ns.genuine }}, {{ ns.forgery }}],
+      backgroundColor: ['#0e7490', '#ff9800', '#28a745', '#dc3545'],
+      borderRadius: 10
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 1, color: '#0891b2', font: { weight: 'bold' } }, grid: { color: 'rgba(8,145,178,0.15)' } },
+      x: { ticks: { color: '#0891b2', font: { weight: 'bold' } }, grid: { display: false } }
+    }
+  }
+});
+</script>
 </body>
 </html>

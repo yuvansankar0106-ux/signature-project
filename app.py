@@ -44,7 +44,16 @@ def login():
         username = request.form['username']
         password = request.form['password']
         conn = get_db()
+        try:
+            conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT")
+            conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked INTEGER DEFAULT 0")
+            conn.commit()
+        except:
+            pass
         user = conn.execute("SELECT * FROM users WHERE username=? AND password=?", (username, password)).fetchone()
+        if user and len(user) > 5 and user[5]:
+            conn.close()
+            return "<h2 style='font-family:Arial;text-align:center;margin-top:80px;'>🚫 Your account is blocked by Admin!</h2><p style='font-family:Arial;text-align:center;'><a href='/login'>Back to Login</a></p>"
         if user:
             ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
             now = datetime.datetime.now(ist).strftime('%d-%m-%Y %I:%M %p')
@@ -240,6 +249,12 @@ def admin():
     if 'username' not in session or session['username'] != 'admin':
         return redirect(url_for('login'))
     conn = get_db()
+    try:
+        conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT")
+        conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked INTEGER DEFAULT 0")
+        conn.commit()
+    except:
+        pass
     users = conn.execute("SELECT * FROM users").fetchall()
     total = conn.execute("SELECT COUNT(*) FROM history").fetchone()[0]
     history_all = conn.execute("SELECT * FROM history ORDER BY id DESC").fetchall()
@@ -316,6 +331,22 @@ def delete_user(username):
         conn.execute("DELETE FROM history WHERE username=?", (username,))
         conn.execute("DELETE FROM feedback WHERE username=?", (username,))
         conn.execute("DELETE FROM users WHERE username=?", (username,))
+        conn.commit()
+        conn.close()
+    return redirect(url_for('admin'))
+
+@app.route('/block_user/<username>', methods=['POST'])
+def block_user(username):
+    if 'username' not in session or session['username'] != 'admin':
+        return redirect(url_for('login'))
+    if username != 'admin':
+        conn = get_db()
+        try:
+            conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT")
+            conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked INTEGER DEFAULT 0")
+        except:
+            pass
+        conn.execute("UPDATE users SET blocked = CASE WHEN blocked=1 THEN 0 ELSE 1 END WHERE username=?", (username,))
         conn.commit()
         conn.close()
     return redirect(url_for('admin'))
