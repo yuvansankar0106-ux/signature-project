@@ -51,6 +51,7 @@ def login():
             conn.commit()
             conn.close()
             session['username'] = username
+            session['last_login'] = user[3] if len(user) > 3 and user[3] else 'First time login'
             if username == 'admin':
                 return redirect(url_for('admin'))
             return redirect(url_for('dashboard'))
@@ -70,7 +71,7 @@ def dashboard():
     other = total - genuine - forgery
     rows = conn.execute("SELECT * FROM history WHERE username=? ORDER BY id DESC LIMIT 5", (session['username'],)).fetchall()
     conn.close()
-    return render_template('dashboard.html', username=session['username'], total=total, genuine=genuine, forgery=forgery, other=other, rows=rows)
+    return render_template('dashboard.html', username=session['username'], total=total, genuine=genuine, forgery=forgery, other=other, rows=rows, last_login=session.get('last_login', ''))
 
 @app.route('/profile', methods=['GET', 'POST'])
 def profile():
@@ -316,6 +317,7 @@ def delete_feedback(feedback_id):
 @app.route('/logout')
 def logout():
     session.pop('username', None)
+    session.pop('last_login', None)
     return redirect(url_for('login'))
 
 if __name__ == '__main__':

@@ -14,8 +14,12 @@ body { font-family: Arial; background: linear-gradient(135deg, #164e63, #0891b2,
 .c4 { width: 50px; height: 50px; bottom: 20%; left: 10%; animation-delay: 2s; }
 @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-25px)} }
 .box { position: relative; z-index: 2; background: linear-gradient(180deg, #cffafe, #ecfeff 45%, #ffffff); padding: 25px; border-radius: 20px; max-width: 600px; margin: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.35); border: 2px solid #67e8f9; }
-h1 { margin: 0; color: #102a33; }
+h1 { margin: 10px 0 0 0; color: #102a33; }
 p { color: #5b737c; }
+.avatar { width: 95px; height: 95px; border-radius: 50%; background: linear-gradient(135deg, #164e63, #0891b2); color: white; font-size: 42px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: auto; border: 4px solid #22d3ee; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.lastLogin { margin-top: -8px; font-size: 13px; }
+.lastLogin b { color: #0e7490; }
 .cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
 .card { flex: 1; min-width: 110px; padding: 15px; border-radius: 15px; color: white; }
 .card h2 { margin: 5px 0; font-size: 28px; }
@@ -32,6 +36,10 @@ p { color: #5b737c; }
 table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; background: white; border-radius: 12px; overflow: hidden; }
 th, td { padding: 10px; border-bottom: 1px solid #e0f2f5; text-align: left; }
 th { background: #e0f7fa; color: #164e63; }
+.badge { padding: 5px 10px; border-radius: 20px; color: white; font-weight: bold; font-size: 12px; white-space: nowrap; }
+.badgeGenuine { background: #28a745; }
+.badgeForgery { background: #dc3545; }
+.badgeOther { background: #ff9800; }
 </style>
 </head>
 <body>
@@ -41,8 +49,12 @@ th { background: #e0f7fa; color: #164e63; }
 <div class="circle c4"></div>
 
 <div class="box">
+<div class="avatar">
+  <img src="/profile_photo/{{ username }}" onerror="this.style.display='none'; this.parentNode.innerHTML='{{ username[0]|upper }}';">
+</div>
 <h1>Welcome, {{ username }}!</h1>
 <p>Signature Verification Dashboard</p>
+<p class="lastLogin">🕒 Last Login: <b>{{ last_login }}</b></p>
 
 <div class="cards">
   <div class="card total"><h2>{{ total }}</h2><p>Total Verifications</p></div>
@@ -84,7 +96,11 @@ new Chart(document.getElementById('myChart'), {
 {% for r in rows %}
 <tr>
 <td>{{ r[2] }}</td>
-<td>{{ r[3] }}</td>
+<td>
+  {% if 'Genuine' in r[3] %}<span class="badge badgeGenuine">✅ Genuine</span>
+  {% elif 'Forgery' in r[3] %}<span class="badge badgeForgery">❌ Forgery</span>
+  {% else %}<span class="badge badgeOther">⚠️ {{ r[3] }}</span>{% endif %}
+</td>
 <td>{{ r[4] }}%</td>
 <td>{% if r|length > 5 %}{{ r[5] }}{% else %}Today{% endif %}</td>
 </tr>
