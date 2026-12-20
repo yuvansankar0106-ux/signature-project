@@ -49,12 +49,13 @@ def login():
             conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked INTEGER DEFAULT 0")
             conn.commit()
         except:
-            pass
+            conn.rollback()
         user = conn.execute("SELECT * FROM users WHERE username=? AND password=?", (username, password)).fetchone()
-        if user and len(user) > 5 and user[5]:
-            conn.close()
-            return "<h2 style='font-family:Arial;text-align:center;margin-top:80px;'>🚫 Your account is blocked by Admin!</h2><p style='font-family:Arial;text-align:center;'><a href='/login'>Back to Login</a></p>"
         if user:
+            blocked = conn.execute("SELECT COALESCE(blocked,0) FROM users WHERE username=?", (username,)).fetchone()[0]
+            if blocked:
+                conn.close()
+                return "<h2 style='font-family:Arial;text-align:center;margin-top:80px;'>🚫 Your account is blocked by Admin!</h2><p style='font-family:Arial;text-align:center;'><a href='/login'>Back to Login</a></p>"
             ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
             now = datetime.datetime.now(ist).strftime('%d-%m-%Y %I:%M %p')
             conn.execute("UPDATE users SET last_login=? WHERE username=?", (now, username))
@@ -115,8 +116,9 @@ def upload_photo():
         conn = get_db()
         try:
             conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT")
+            conn.commit()
         except:
-            pass
+            conn.rollback()
         conn.execute("UPDATE users SET photo=? WHERE username=?", (photo_data, session['username']))
         conn.commit()
         conn.close()
@@ -129,7 +131,7 @@ def profile_photo(username):
         conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT")
         conn.commit()
     except:
-        pass
+        conn.rollback()
     user = conn.execute("SELECT photo FROM users WHERE username=?", (username,)).fetchone()
     conn.close()
     if user and user[0]:
@@ -254,8 +256,8 @@ def admin():
         conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked INTEGER DEFAULT 0")
         conn.commit()
     except:
-        pass
-    users = conn.execute("SELECT * FROM users").fetchall()
+        conn.rollback()
+    users = conn.execute("SELECT id, username, password, last_login, photo, COALESCE(blocked,0) FROM users").fetchall()
     total = conn.execute("SELECT COUNT(*) FROM history").fetchone()[0]
     history_all = conn.execute("SELECT * FROM history ORDER BY id DESC").fetchall()
     conn.execute("CREATE TABLE IF NOT EXISTS feedback (id SERIAL PRIMARY KEY, username TEXT, rating INTEGER, message TEXT, date TEXT)")
@@ -341,12 +343,7 @@ def block_user(username):
         return redirect(url_for('login'))
     if username != 'admin':
         conn = get_db()
-        try:
-            conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS photo TEXT")
-            conn.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS blocked INTEGER DEFAULT 0")
-        except:
-            pass
-        conn.execute("UPDATE users SET blocked = CASE WHEN blocked=1 THEN 0 ELSE 1 END WHERE username=?", (username,))
+        conn.execute("UPDATE users SET blocked = CASE WHEN COALESCE(blocked,0)=1 THEN 0 ELSE 1 END WHERE username=?", (username,))
         conn.commit()
         conn.close()
     return redirect(url_for('admin'))
